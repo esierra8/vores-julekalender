@@ -24,6 +24,7 @@ export const ERROR_TEXT = {
   not_editable: 'Lågen er allerede åbnet og kan ikke ændres.',
   no_such_door: 'Den låge findes ikke.',
   test_session_read_only: 'Testur: kun læsning.',
+  bad_name: 'Skriv dit navn (højst 40 tegn).',
   upload_failed: 'Billedet kunne ikke uploades.',
   bad_image: 'Vælg venligst et JPG-billede.',
 };
@@ -65,6 +66,7 @@ export const api = {
   reply: (door, kind, body = null, photoPath = null) =>
     authed('jul_reply', { p_door: door, p_kind: kind, p_body: body, p_photo_path: photoPath }),
   writing: () => authed('jul_writing'),
+  setName: (name) => authed('jul_set_name', { p_name: name }),
   // Full-replace: always send every field.
   save: (door, fields) => authed('jul_save', { p_door: door, p: fields }),
 };

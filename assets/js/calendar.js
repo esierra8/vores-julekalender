@@ -1,17 +1,17 @@
 // The calendar page: hero, adventskrans, door grid, door stage (swing) and letter view, replies.
 // Ported from design/prototype.html (docs/ui-ux-design.md §12) onto the real api.* calls.
-import { api, photoUrl } from './api.js';
-import { ensureSignedIn, signOut } from './auth.js?v=4';
+import { api, photoUrl } from './api.js?v=5';
+import { ensureSignedIn, signOut, askName } from './auth.js?v=5';
 import { h, $, setServerNow, now, sleep } from './util.js';
 import { pickResizeUpload } from './photo.js';
 import {
   PRON, t, ordEn, fmtWeekday, ymdIn, hmIn, dayMonth, rel, kmText, hello,
   isReduced, applyWho, langButton, setBanner, showToast, hideToast,
   handleError, errText, codeOf,
-} from './format.js?v=4';
-import { renderClocks, tickClocks } from './header.js?v=4';
-import { svg, icon, kalenderlys, krans, kransDates } from './motifs.js?v=4';
-import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, snow } from './letter.js?v=4';
+} from './format.js?v=5';
+import { renderClocks, tickClocks } from './header.js?v=5';
+import { svg, icon, kalenderlys, krans, kransDates } from './motifs.js?v=5';
+import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, snow } from './letter.js?v=5';
 
 let ctx = null;          // jul_me(): {me, partner, test_clock}
 let cal = null;          // jul_calendar()
@@ -76,6 +76,10 @@ function wireEvents() {
     const m = e.target.closest('[data-menu]');
     if (!m) return;
     if (m.dataset.menu === 'signout') signOut();
+    if (m.dataset.menu === 'name') {
+      if (ctx.test_clock) showToast(errText({ code: 'test_session_read_only' }));
+      else askName(ctx, { cancellable: true }).then((info) => { if (info) location.reload(); });
+    }
     const menu = m.closest('details');
     if (menu) menu.open = false;
   });

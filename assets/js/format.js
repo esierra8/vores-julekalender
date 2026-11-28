@@ -1,7 +1,7 @@
 // Shared by index and write pages: language, Intl helpers, pronouns, toast/banner helpers.
 // (docs/ui-ux-design.md §12 "format.js"; nothing here talks to the network.)
 import { h, $, now } from './util.js';
-import { errorText } from './api.js';
+import { errorText } from './api.js?v=5';
 
 // ---------------------------------------------------------------- language (whole UI: Danish OR English)
 // <html data-lang="da|en">. Every UI string goes through t('dansk', 'English'), evaluated at render time.
@@ -48,6 +48,8 @@ export const PRON = {
   him: { subj: 'han', Subj: 'Han', obj: 'ham', poss: 'hans', Poss: 'Hans', en: 'him', Ensubj: 'He', enposs: 'his' },
 };
 export const partnerOf = (id) => (id === 'him' ? 'her' : 'him');
+// Seeded placeholders until each person picks their own name.
+export const needsName = (p) => !p || !p.name || p.name === 'Ham' || p.name === 'Hende';
 export const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 // ---------------------------------------------------------------- Intl
@@ -156,6 +158,7 @@ const ERR_EN = {
   not_editable: 'It was already opened and can’t be changed.',
   no_such_door: 'That door doesn’t exist.',
   test_session_read_only: 'Test clock is on — nothing is saved.',
+  bad_name: 'Type your name (40 characters max).',
   upload_failed: 'The photo couldn’t be uploaded.',
   bad_image: 'Please pick a JPG.',
 };

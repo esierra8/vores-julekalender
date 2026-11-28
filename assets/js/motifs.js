@@ -1,6 +1,6 @@
 // Inline-SVG motif builders: julehjerte/lock/etc. come from the sprite in the HTML; this file draws
 // the kalenderlys, the adventskrans and small helpers. Only numbers and static strings go in here.
-import { t } from './format.js?v=4';
+import { t } from './format.js?v=5';
 
 const NS = 'http://www.w3.org/2000/svg';
 

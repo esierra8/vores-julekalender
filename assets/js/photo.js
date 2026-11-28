@@ -1,5 +1,5 @@
 // Pick a photo, shrink it to <=1600px on the long side, re-encode as JPEG, upload, return the storage path.
-import { ApiError, uploadPhoto } from './api.js';
+import { ApiError, uploadPhoto } from './api.js?v=5';
 
 const MAX_SIDE = 1600;
 const QUALITY = 0.82;

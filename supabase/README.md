@@ -6,6 +6,7 @@
 
 ## Applied (Fri Nov 27, 2026)
 Ran in one SQL-editor run: `migrations/0001_schema.sql`, `0002_rpc.sql`, `0003_storage.sql`, `seed/0001_base.sql`.
+Later: `migrations/0004_names.sql` (2026-11-27) adds `jul_set_name`, so each person names themself at claim time or from the menu; the site asks anyone still called 'Ham'/'Hende'.
 Applied later the same night: `seed/0002_seeds.sql` (25 tradition/word seeds per recipient, "Din jul, min jul").
 Test data (placeholder notes, replies, test-clock and temporary sessions) was wiped before go-live: 0 sessions, 0 notes, 0 replies, 0 claimed. Two unreferenced test images remain in `jul-photos` (harmless; delete in Dashboard → Storage if you like).
 
