@@ -1,17 +1,17 @@
 // The calendar page: hero, adventskrans, door grid, door stage (swing) and letter view, replies.
 // Ported from design/prototype.html (docs/ui-ux-design.md §12) onto the real api.* calls.
 import { api, photoUrl } from './api.js';
-import { ensureSignedIn, signOut } from './auth.js?v=3';
+import { ensureSignedIn, signOut } from './auth.js?v=4';
 import { h, $, setServerNow, now, sleep } from './util.js';
 import { pickResizeUpload } from './photo.js';
 import {
-  PRON, fmtWeekday, ymdIn, hmIn, dayMonth, rel, kmText, hello, HELLO_EN,
-  gloss, bi, isReduced, applyWho, glossButton, setBanner, showToast, hideToast,
-  handleError, errNodes, codeOf,
-} from './format.js?v=3';
-import { renderClocks, tickClocks } from './header.js?v=3';
-import { svg, icon, kalenderlys, krans, KRANS_DATES } from './motifs.js?v=3';
-import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, snow } from './letter.js?v=3';
+  PRON, t, ordEn, fmtWeekday, ymdIn, hmIn, dayMonth, rel, kmText, hello,
+  isReduced, applyWho, langButton, setBanner, showToast, hideToast,
+  handleError, errText, codeOf,
+} from './format.js?v=4';
+import { renderClocks, tickClocks } from './header.js?v=4';
+import { svg, icon, kalenderlys, krans, kransDates } from './motifs.js?v=4';
+import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, snow } from './letter.js?v=4';
 
 let ctx = null;          // jul_me(): {me, partner, test_clock}
 let cal = null;          // jul_calendar()
@@ -22,7 +22,9 @@ let backoff = 60e3;
 let ticks = 0;
 const localOpened = new Map(); // test-clock sessions are dry-run: remember doors opened in this tab
 
-const STATE_DA = { locked: 'Låst', soon: 'Kommer snart', ready: 'Klar til at åbne', opened: 'Åbnet' };
+const stateLabel = (st) => ({
+  locked: t('Låst', 'Locked'), soon: t('Kommer snart', 'Coming soon'), ready: t('Klar til at åbne', 'Ready to open'), opened: t('Åbnet', 'Opened'),
+}[st]);
 const tileState = (d) => (!d.unlocked ? 'locked' : d.opened_at ? 'opened' : !d.ready ? 'soon' : 'ready');
 const isTogether = (d) => d.kind === 'sunday' && !!d.opened_at && !!d.partner_opened_at;
 const doorByNo = (n) => (cal ? cal.doors.find((d) => d.door_no === n) : null);
@@ -49,8 +51,8 @@ async function main() {
 
 function fatal(e) {
   $('#hero').replaceChildren(h('div', { style: 'grid-column:1/-1' },
-    h('p', {}, ...errNodes(e)),
-    h('button', { class: 'btn btn--primary', type: 'button', onclick: () => location.reload() }, ...bi('Prøv igen', 'Try again'))));
+    h('p', {}, errText(e)),
+    h('button', { class: 'btn btn--primary', type: 'button', onclick: () => location.reload() }, t('Prøv igen', 'Try again'))));
 }
 
 // ---------------------------------------------------------------- chrome (nav, menu, global events)
@@ -58,9 +60,9 @@ function fatal(e) {
 function renderChrome() {
   const pr = PRON[ctx.partner.id];
   const link = $('#nav-write');
-  link.replaceChildren(h('span', {}, '✎ Skriv', h('span', { class: 'wide-only' }, ` til ${pr.obj}`)), gloss(`Write for ${pr.en}`));
-  link.setAttribute('aria-label', `Skriv til ${pr.obj}`);
-  if (!$('.topbar .gloss-toggle')) link.before(glossButton());
+  link.replaceChildren(h('span', {}, t('✎ Skriv', '✎ Write'), h('span', { class: 'wide-only' }, t(` til ${pr.obj}`, ` for ${pr.en}`))));
+  link.setAttribute('aria-label', t(`Skriv til ${pr.obj}`, `Write for ${pr.en}`));
+  if (!$('.topbar .gloss-toggle')) link.before(langButton());
 }
 
 function wireEvents() {
@@ -151,12 +153,13 @@ function todayDoor() {
 
 function doorAria(d, today) {
   const st = tileState(d);
-  let s = `${today ? 'I dag. ' : ''}${d.door_no === 0 ? 'Prolog' : `Låge ${d.door_no}`}, ${dayMonth(d.unlock_date)}.`;
-  if (d.kind === 'sunday') s += ` ${d.advent_sunday}. søndag i advent.`;
-  if (d.kind === 'finale') s += ' Juleaften.';
-  s += ` ${STATE_DA[st]}`;
-  if (st === 'locked') s += `, åbner om ${rel(Date.parse(d.unlocks_at) - now())}`;
-  if (isTogether(d)) s += ', åbnet af jer begge';
+  const name = d.door_no === 0 ? t('Prolog', 'Prologue') : t(`Låge ${d.door_no}`, `Door ${d.door_no}`);
+  let s = `${today ? t('I dag. ', 'Today. ') : ''}${name}, ${dayMonth(d.unlock_date)}.`;
+  if (d.kind === 'sunday') s += t(` ${d.advent_sunday}. søndag i advent.`, ` ${ordEn(d.advent_sunday)} Sunday of Advent.`);
+  if (d.kind === 'finale') s += t(' Juleaften.', ' Christmas Eve.');
+  s += ` ${stateLabel(st)}`;
+  if (st === 'locked') { const left = rel(Date.parse(d.unlocks_at) - now()); s += t(`, åbner om ${left}`, `, opens in ${left}`); }
+  if (isTogether(d)) s += t(', åbnet af jer begge', ', opened by you both');
   return `${s}.`;
 }
 
@@ -169,11 +172,11 @@ function tileEl(d, today) {
   const glyph = st === 'locked' ? icon('i-lock', 'door__glyph')
     : st === 'soon' ? icon('i-pencil', 'door__glyph')
     : st === 'ready' && d.kind !== 'finale' ? icon('i-bow', 'door__bow') : null;
-  const sub = d.kind === 'sunday' ? h('span', { class: 'door__sub' }, n === 0 ? '29/11 · 1. s.' : `${d.advent_sunday}. s. i advent`) : null;
+  const sub = d.kind === 'sunday' ? h('span', { class: 'door__sub' }, n === 0 ? t('29/11 · 1. s.', 'Nov 29 · Adv. 1') : t(`${d.advent_sunday}. s. i advent`, `Advent ${d.advent_sunday}`)) : null;
   const cls = `door door--${st} door--${d.kind}${together ? ' door--together' : ''}${today ? ' door--today' : ''}`;
   return h('button', {
     type: 'button', class: cls, 'data-n': n, 'data-state': st, 'data-kind': d.kind,
-    'data-today': today ? '' : null, 'data-together': together ? '' : null,
+    'data-today': today ? t('I dag', 'Today') : null, 'data-together': together ? '' : null,
     'aria-label': doorAria(d, today), 'aria-disabled': st === 'locked' ? 'true' : null,
     'data-sig': `${st}|${d.kind}|${together}|${today}|${replied}`,
   },
@@ -215,52 +218,53 @@ function burnedDays(t, tz) {
 const countdownTo = (iso) => h('span', { 'data-countdown': iso }, rel(Date.parse(iso) - now()));
 
 function renderHero() {
-  const { me, partner } = ctx, t = now();
-  const hi = hello(t, me.tz);
-  $('#greet').replaceChildren(`${hi}, ${me.name}`, gloss(HELLO_EN[hi]));
+  const { me, partner } = ctx, nowMs = now();
+  $('#greet').textContent = `${hello(nowMs, me.tz)}, ${me.name}`;
 
   const doors = cal.doors, td = todayDoor(), next = doors.find((d) => !d.unlocked);
   const missed = doors.filter((d) => tileState(d) === 'ready' && d !== td).length;
-  let micro = 'I dag', title, text, cta = null;
+  let micro = t('I dag', 'Today'), title, text, cta = null;
   const subs = [];
   if (!doors[0].unlocked) {
-    title = 'Snart…';
-    text = bi('Kalenderen åbner søndag d. 29. november', 'The calendar opens Sunday 29 November');
-    subs.push(['Om ', countdownTo(next.unlocks_at)]);
+    title = t('Snart…', 'Soon…');
+    text = t('Kalenderen åbner søndag d. 29. november', 'The calendar opens Sunday, November 29');
+    subs.push([t('Om ', 'In '), countdownTo(next.unlocks_at)]);
   } else if (td) {
     const st = tileState(td), n = td.door_no;
-    title = td.kind === 'sunday' ? `${td.advent_sunday}. søndag i advent` : td.kind === 'finale' ? 'Juleaften' : dayMonth(td.unlock_date);
+    title = td.kind === 'sunday' ? t(`${td.advent_sunday}. søndag i advent`, `${ordEn(td.advent_sunday)} Sunday of Advent`) : td.kind === 'finale' ? t('Juleaften', 'Christmas Eve') : dayMonth(td.unlock_date);
     if (st === 'ready') {
-      text = td.kind === 'finale' ? bi('Den sidste låge venter ♥', 'The last door is waiting')
+      text = td.kind === 'finale' ? t('Den sidste låge venter ♥', 'The last door is waiting ♥')
         : td.kind === 'sunday' && td.partner_opened_at
-          ? bi(`${partner.name} har åbnet sin — åbn din, så tænder I lyset sammen ✦`, `${partner.name} has opened theirs — open yours to light the candle together`)
-          : bi('Dagens låge venter på dig ♥', 'Today’s door is waiting for you');
+          ? t(`${partner.name} har åbnet sin — åbn din, så tænder I lyset sammen ✦`, `${partner.name} has opened theirs — open yours to light the candle together ✦`)
+          : t('Dagens låge venter på dig ♥', 'Today’s door is waiting for you ♥');
       cta = h('button', { class: 'btn btn--primary', type: 'button', onclick: () => onDoor(n, null) },
-        ...(n === 0 ? bi('Åbn søndagens låge', 'Open Sunday’s door') : bi(`Åbn låge ${n}`, `Open door ${n}`)));
+        n === 0 ? t('Åbn søndagens låge', 'Open Sunday’s door') : t(`Åbn låge ${n}`, `Open door ${n}`));
     } else if (st === 'opened') {
-      text = bi('Dagens låge er åbnet.', 'Today’s door is open.');
-      subs.push(next ? ['Næste låge om ', countdownTo(next.unlocks_at)] : ['Det var den sidste ♥']);
-      cta = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => onDoor(n, null) }, ...bi('Læs igen', 'Read again'));
+      text = t('Dagens låge er åbnet.', 'Today’s door is open.');
+      subs.push(next ? [t('Næste låge om ', 'Next door in '), countdownTo(next.unlocks_at)] : [t('Det var den sidste ♥', 'That was the last one ♥')]);
+      cta = h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => onDoor(n, null) }, t('Læs igen', 'Read again'));
     } else {
-      text = bi('Dagens låge bliver stadig pakket ind…', 'Today’s door is still being wrapped…');
-      subs.push([`${partner.name} er i gang med den.`]);
+      text = t('Dagens låge bliver stadig pakket ind…', 'Today’s door is still being wrapped…');
+      subs.push([t(`${partner.name} er i gang med den.`, `${partner.name} is working on it.`)]);
     }
   } else if (next) {
-    title = dayMonth(ymdIn(t, me.tz));
-    text = bi('Ingen låge i dag.', 'No door today.');
-    subs.push(['Næste låge om ', countdownTo(next.unlocks_at)]);
+    title = dayMonth(ymdIn(nowMs, me.tz));
+    text = t('Ingen låge i dag.', 'No door today.');
+    subs.push([t('Næste låge om ', 'Next door in '), countdownTo(next.unlocks_at)]);
   } else {
-    micro = 'Jul';
-    title = 'Glædelig jul ♥';
+    micro = t('Jul', 'Christmas');
+    title = t('Glædelig jul ♥', 'Merry Christmas ♥');
     const left = doors.filter((d) => tileState(d) !== 'opened').length;
-    text = left ? [`${left} låge${left > 1 ? 'r' : ''} venter stadig på dig.`] : bi('Alle 25 låger er åbnet.', 'All 25 doors are open.');
+    text = left
+      ? t(`${left} låge${left > 1 ? 'r' : ''} venter stadig på dig.`, `${left} ${left > 1 ? 'doors are' : 'door is'} still waiting for you.`)
+      : t('Alle 25 låger er åbnet.', 'All 25 doors are open.');
   }
   if (missed && doors[0].unlocked) {
-    subs.push(bi(`Du har ${missed} uåbnet${missed > 1 ? 'e' : ''} låge${missed > 1 ? 'r' : ''}`, `You have ${missed} unopened door${missed > 1 ? 's' : ''}`));
+    subs.push(t(`Du har ${missed} ${missed > 1 ? 'uåbnede' : 'uåbnet'} låge${missed > 1 ? 'r' : ''}`, `You have ${missed} unopened door${missed > 1 ? 's' : ''}`));
   }
-  const [, mm, dd] = ymdIn(t, me.tz).split('-').map(Number);
+  const [, mm, dd] = ymdIn(nowMs, me.tz).split('-').map(Number);
   $('#hero').replaceChildren(
-    kalenderlys(burnedDays(t, me.tz), mm === 12 && dd <= 24 ? dd : null),
+    kalenderlys(burnedDays(nowMs, me.tz), mm === 12 && dd <= 24 ? dd : null),
     h('div', {},
       h('span', { class: 'micro' }, micro),
       h('h2', {}, title),
@@ -274,16 +278,17 @@ function renderHero() {
 function kransData() {
   return [0, 6, 13, 20].map((n, i) => {
     const d = cal.doors[n];
-    const lit = !!d.opened_at, together = isTogether(d);
+    const lit = !!d.opened_at, together = isTogether(d), date = kransDates()[i];
+    const state = together ? t('Tændt af jer begge.', 'Lit by you both.') : lit ? t('Tændt.', 'Lit.') : d.unlocked ? t('Klar.', 'Ready.') : t('Ikke endnu.', 'Not yet.');
     return {
-      n, adv: i + 1, lit, together, label: KRANS_DATES[i],
-      aria: `${i + 1}. søndag i advent, ${KRANS_DATES[i]}. ${together ? 'Tændt af jer begge.' : lit ? 'Tændt.' : d.unlocked ? 'Klar.' : 'Ikke endnu.'}`,
+      n, adv: i + 1, lit, together, label: date,
+      aria: t(`${i + 1}. søndag i advent, ${date}. ${state}`, `${ordEn(i + 1)} Sunday of Advent, ${date}. ${state}`),
     };
   });
 }
 function renderKrans() {
   const c = kransData(), k = c.filter((x) => x.lit).length;
-  $('#krans').replaceChildren(krans(c), h('p', { class: 'krans__cap' }, ...bi(`${k} af 4 lys tændt`, `${k} of 4 candles lit`)));
+  $('#krans').replaceChildren(krans(c), h('p', { class: 'krans__cap' }, t(`${k} af 4 lys tændt`, `${k} of 4 candles lit`)));
 }
 
 // ---------------------------------------------------------------- door interactions
@@ -295,11 +300,11 @@ function onDoor(n, el) {
   if (st === 'locked') {
     if (el && !isReduced()) { el.classList.remove('is-shaking'); void el.offsetWidth; el.classList.add('is-shaking'); }
     const ua = Date.parse(d.unlocks_at), left = rel(ua - now());
-    showToast([`Ikke endnu! ${n === 0 ? 'Prologen' : `Låge ${n}`} åbner ${fmtWeekday(ua, ctx.me.tz)} kl. 00.00 — om ${left}.`, gloss(`Not yet! Opens at midnight — in ${left}.`)]);
+    showToast(t(`Ikke endnu! ${n === 0 ? 'Prologen' : `Låge ${n}`} åbner ${fmtWeekday(ua, ctx.me.tz)} kl. 00.00 — om ${left}.`, `Not yet! ${n === 0 ? 'The prologue' : `Door ${n}`} opens ${fmtWeekday(ua, ctx.me.tz)} at midnight — in ${left}.`));
     return;
   }
   if (st === 'soon') {
-    showToast([`${partner.name} pakker stadig låge ${n} ind. Kig igen lidt senere ♥`, gloss(`${partner.name} is still wrapping door ${n}.`)]);
+    showToast(t(`${partner.name} pakker stadig låge ${n} ind. Kig igen lidt senere ♥`, `${partner.name} is still wrapping door ${n}. Check back a little later ♥`));
     return;
   }
   if (st === 'opened') {
@@ -314,19 +319,19 @@ function showStage(meta) {
   const n = meta.door_no;
   openSheet(stageTitle(meta), meta.kind === 'finale' ? 'night' : '');
   let face = [h('span', { class: 'stage__num' }, String(n))];
-  if (meta.kind === 'finale') face = [icon('i-heart', 'stage__heart'), h('span', { class: 'stage__label' }, 'Juleaften')];
-  else if (n === 0) face = [icon('i-star', 'stage__star'), h('span', { class: 'stage__label' }, '1. søndag i advent')];
-  else if (meta.kind === 'sunday') face.push(h('span', { class: 'stage__label' }, `${meta.advent_sunday}. søndag i advent`));
+  if (meta.kind === 'finale') face = [icon('i-heart', 'stage__heart'), h('span', { class: 'stage__label' }, t('Juleaften', 'Christmas Eve'))];
+  else if (n === 0) face = [icon('i-star', 'stage__star'), h('span', { class: 'stage__label' }, t('1. søndag i advent', '1st Sunday of Advent'))];
+  else if (meta.kind === 'sunday') face.push(h('span', { class: 'stage__label' }, t(`${meta.advent_sunday}. søndag i advent`, `${ordEn(meta.advent_sunday)} Sunday of Advent`)));
   const sparks = Array.from({ length: 14 }, (_, i) => {
     const a = (i / 14) * Math.PI * 2, r = 70 + Math.random() * 60;
     return h('span', { class: 'spark', style: `--dx:${(Math.cos(a) * r).toFixed(0)}px;--dy:${(Math.sin(a) * r).toFixed(0)}px` });
   });
   const msg = h('p', { class: 'stage__msg', role: 'status' });
-  const door = h('button', { class: 'stage__door', type: 'button', 'aria-label': `Åbn ${n === 0 ? 'prologen' : `låge ${n}`}` },
+  const door = h('button', { class: 'stage__door', type: 'button', 'aria-label': t(`Åbn ${n === 0 ? 'prologen' : `låge ${n}`}`, `Open ${n === 0 ? 'the prologue' : `door ${n}`}`) },
     face, h('span', { class: 'stage__knob', 'aria-hidden': 'true' }));
   const stage = h('div', { class: 'stage', 'data-kind': meta.kind },
     h('div', { class: 'stage__frame' }, h('div', { class: 'stage__inside' }, h('div', { class: 'sparkles' }, sparks)), door),
-    h('p', { class: 'stage__hint' }, ...bi('Tryk på lågen for at åbne den', 'Tap the door to open it')),
+    h('p', { class: 'stage__hint' }, t('Tryk på lågen for at åbne den', 'Tap the door to open it')),
     msg);
   sheetBody().replaceChildren(stage);
   door.focus();
@@ -341,7 +346,7 @@ function showStage(meta) {
     const [res] = await Promise.allSettled([api.open(n), sleep(reduce ? 200 : 640)]);
     if (res.status === 'rejected') {
       stage.classList.remove('is-opening', 'is-fading');
-      msg.replaceChildren(...errNodes(res.reason));
+      msg.textContent = errText(res.reason);
       stageBusy = false;
       if (codeOf(res.reason) === 'network' || codeOf(res.reason) === 'unauthorized') handleError(res.reason);
       refresh();
@@ -373,7 +378,7 @@ function showLetter(meta, c, opts) {
   openSheet(stageTitle(meta), meta.kind === 'finale' ? 'night' : '');
   sheetBody().replaceChildren(el);
   if (meta.kind === 'finale' && !isReduced()) snow();
-  renderReplies(replies, c.replies, 'Dine svar');
+  renderReplies(replies, c.replies, t('Dine svar', 'Your replies'));
   renderComposer(composer, replies, meta, c);
   $('[data-act="close-sheet"]', $('#sheet')).focus({ preventScroll: true });
 }
@@ -388,19 +393,19 @@ function renderComposer(box, repliesBox, meta, c) {
 
   const heart = h('button', {
     class: 'heart-btn', type: 'button', 'aria-pressed': String(hasHeart), 'aria-disabled': hasHeart ? 'true' : null,
-    'aria-label': hasHeart ? 'Hjerte sendt' : 'Send et hjerte',
+    'aria-label': hasHeart ? t('Hjerte sendt', 'Heart sent') : t('Send et hjerte', 'Send a heart'),
   }, svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' },
     svg('path', { d: 'M12 20.5l-1.4-1.3C5.4 14.5 2 11.4 2 7.6 2 4.5 4.4 2 7.5 2c1.7 0 3.4.8 4.5 2.1C13.1 2.8 14.8 2 16.5 2 19.6 2 22 4.5 22 7.6c0 3.8-3.4 6.9-8.6 11.6L12 20.5z' })));
   const textForm = h('form', { class: 'composer__text', hidden: true });
   const photoPane = h('div', { class: 'composer__photo', hidden: true });
   const photoInput = h('input', { class: 'visually-hidden', type: 'file', accept: 'image/*' });
-  const textarea = h('textarea', { id: 'reply-text', class: 'input', rows: '3', maxlength: '2000', lang: 'en', placeholder: `Et par ord til ${partner}…` });
+  const textarea = h('textarea', { id: 'reply-text', class: 'input', rows: '3', maxlength: '2000', lang: 'en', placeholder: t(`Et par ord til ${partner}…`, `A few words for ${partner}…`) });
   textForm.append(
-    h('label', { class: 'visually-hidden', for: 'reply-text' }, `Svar til ${partner}`),
+    h('label', { class: 'visually-hidden', for: 'reply-text' }, t(`Svar til ${partner}`, `Reply to ${partner}`)),
     textarea,
     h('div', { class: 'composer__send' },
-      h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { textForm.hidden = true; } }, 'Fortryd'),
-      h('button', { class: 'btn btn--primary btn--small', type: 'submit' }, 'Send')));
+      h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { textForm.hidden = true; } }, t('Fortryd', 'Cancel')),
+      h('button', { class: 'btn btn--primary btn--small', type: 'submit' }, t('Send', 'Send'))));
 
   const send = async (kind, body, path) => {
     msg.replaceChildren();
@@ -409,11 +414,11 @@ function renderComposer(box, repliesBox, meta, c) {
       c.replies = content.replies;
       const d = doorByNo(n);
       if (d) d.content = { ...(d.content || {}), ...content };
-      renderReplies(repliesBox, c.replies, 'Dine svar');
+      renderReplies(repliesBox, c.replies, t('Dine svar', 'Your replies'));
       renderComposer(box, repliesBox, meta, c);
       refresh();
     } catch (e) {
-      msg.replaceChildren(...errNodes(e));
+      msg.textContent = errText(e);
       if (codeOf(e) === 'unauthorized') handleError(e);
     }
   };
@@ -432,37 +437,37 @@ function renderComposer(box, repliesBox, meta, c) {
   photoInput.addEventListener('change', async () => {
     const file = photoInput.files && photoInput.files[0];
     if (!file) return;
-    msg.textContent = 'Gør billedet klar…';
+    msg.textContent = t('Gør billedet klar…', 'Getting the photo ready…');
     try {
       const path = await pickResizeUpload(file); // resize + upload; the preview below is the confirm step
       msg.replaceChildren();
-      const cap = h('input', { id: 'photo-cap', class: 'input', maxlength: '2000', placeholder: 'Billedtekst (valgfri)' });
-      const sendBtn = h('button', { class: 'btn btn--primary btn--small', type: 'button' }, 'Send billede');
+      const cap = h('input', { id: 'photo-cap', class: 'input', maxlength: '2000', placeholder: t('Billedtekst (valgfri)', 'Caption (optional)') });
+      const sendBtn = h('button', { class: 'btn btn--primary btn--small', type: 'button' }, t('Send billede', 'Send photo'));
       sendBtn.addEventListener('click', async () => {
         sendBtn.disabled = true;
-        sendBtn.textContent = 'Sender…';
+        sendBtn.textContent = t('Sender…', 'Sending…');
         await send('photo', cap.value.trim() || null, path);
-        if (sendBtn.isConnected) { sendBtn.disabled = false; sendBtn.textContent = 'Send billede'; }
+        if (sendBtn.isConnected) { sendBtn.disabled = false; sendBtn.textContent = t('Send billede', 'Send photo'); }
       });
       photoPane.hidden = false;
       photoPane.replaceChildren(
-        h('figure', { class: 'polaroid' }, h('img', { src: photoUrl(path), alt: 'Valgt billede' })),
-        h('label', { class: 'visually-hidden', for: 'photo-cap' }, 'Billedtekst'),
+        h('figure', { class: 'polaroid' }, h('img', { src: photoUrl(path), alt: t('Valgt billede', 'Selected photo') })),
+        h('label', { class: 'visually-hidden', for: 'photo-cap' }, t('Billedtekst', 'Caption')),
         cap,
         h('div', { class: 'composer__send' },
-          h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { photoPane.hidden = true; photoPane.replaceChildren(); } }, 'Fortryd'),
+          h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { photoPane.hidden = true; photoPane.replaceChildren(); } }, t('Fortryd', 'Cancel')),
           sendBtn));
     } catch (e) {
-      msg.replaceChildren(...errNodes(e));
+      msg.textContent = errText(e);
     } finally {
       photoInput.value = '';
     }
   });
 
   box.replaceChildren(
-    h('div', { class: 'composer__row' }, heart, h('span', { class: 'heart-label' }, ...(hasHeart ? bi('Hjerte sendt', 'Heart sent') : bi('Send et hjerte', 'Send a heart')))),
+    h('div', { class: 'composer__row' }, heart, h('span', { class: 'heart-label' }, hasHeart ? t('Hjerte sendt', 'Heart sent') : t('Send et hjerte', 'Send a heart'))),
     h('div', { class: 'composer__actions' },
-      h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { textForm.hidden = false; textarea.focus(); } }, ...bi('Skriv tilbage', 'Write back')),
-      h('label', { class: 'btn btn--ghost btn--small' }, ...bi('📷 Send et billede', 'Send a photo'), photoInput)),
+      h('button', { class: 'btn btn--ghost btn--small', type: 'button', onclick: () => { textForm.hidden = false; textarea.focus(); } }, t('Skriv tilbage', 'Write back')),
+      h('label', { class: 'btn btn--ghost btn--small' }, t('📷 Send et billede', '📷 Send a photo'), photoInput)),
     textForm, photoPane, msg);
 }

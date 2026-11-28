@@ -1,5 +1,7 @@
 // Inline-SVG motif builders: julehjerte/lock/etc. come from the sprite in the HTML; this file draws
 // the kalenderlys, the adventskrans and small helpers. Only numbers and static strings go in here.
+import { t } from './format.js?v=4';
+
 const NS = 'http://www.w3.org/2000/svg';
 
 export function svg(tag, attrs = {}, ...kids) {
@@ -33,7 +35,8 @@ export function kalenderlys(burned, todayNum) {
 }
 
 // ---------------------------------------------------------------- adventskrans
-export const KRANS_DATES = ['29/11', '6/12', '13/12', '20/12'];
+// Evaluated at render time (language).
+export const kransDates = () => [t('29/11', 'Nov 29'), t('6/12', 'Dec 6'), t('13/12', 'Dec 13'), t('20/12', 'Dec 20')];
 // cands: [{n (door_no), adv (1..4), lit, together, label, aria}]
 export function krans(cands, { mini = false, lighting = null } = {}) {
   const pos = [{ x: 52, y: 98 }, { x: 104, y: 82 }, { x: 156, y: 82 }, { x: 208, y: 98 }];
@@ -52,10 +55,10 @@ export function krans(cands, { mini = false, lighting = null } = {}) {
       svg('text', { class: 'kcandle__num', x: p.x, y: y + hgt / 2 + 2, 'text-anchor': 'middle' }, c.adv),
       svg('line', { class: 'kl__wick', x1: p.x, x2: p.x, y1: y - 5, y2: y }),
       flame,
-      mini ? null : svg('text', { class: 'kcandle__date', x: p.x, y: 148, 'text-anchor': 'middle' }, c.label || KRANS_DATES[i]));
+      mini ? null : svg('text', { class: 'kcandle__date', x: p.x, y: 148, 'text-anchor': 'middle' }, c.label || kransDates()[i]));
   };
-  const berries = [0.2, 0.75, 1.3, 1.9, 2.5, 3.05, 3.6, 4.3, 5.0, 5.6].map((t) =>
-    svg('circle', { class: 'berry', cx: (130 + 100 * Math.cos(t)).toFixed(1), cy: (100 + 21 * Math.sin(t)).toFixed(1), r: 3.6 }));
+  const berries = [0.2, 0.75, 1.3, 1.9, 2.5, 3.05, 3.6, 4.3, 5.0, 5.6].map((a) =>
+    svg('circle', { class: 'berry', cx: (130 + 100 * Math.cos(a)).toFixed(1), cy: (100 + 21 * Math.sin(a)).toFixed(1), r: 3.6 }));
   return svg('svg', { class: 'krans-svg', viewBox: `0 0 260 ${mini ? 128 : 156}`, 'aria-hidden': mini ? 'true' : null },
     [1, 2].map((i) => candle(cands[i], i)),
     svg('ellipse', { class: 'krans__ring', cx: 130, cy: 100, rx: 104, ry: 22 }),

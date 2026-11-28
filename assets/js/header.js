@@ -1,7 +1,7 @@
 // Header band: two clocks (west -> east) with the hand-drawn distance line between them.
 import { h, now } from './util.js';
-import { svg } from './motifs.js?v=3';
-import { fmtTime, fmtShort, kmText, isReduced } from './format.js?v=3';
+import { svg } from './motifs.js?v=4';
+import { t, isEn, fmtTime, fmtShort, kmText, isReduced } from './format.js?v=4';
 
 let currentTick = () => {};
 // Re-read the clocks now (call after the server/test clock offset changes).
@@ -12,13 +12,13 @@ export function renderClocks(el, me, partner) {
   const [west, east] = [me, partner].slice().sort((a, b) => a.lon - b.lon);
   const km = kmText(west, east);
   const clock = (p, right) => h('div', { class: `clock${right ? ' clock--right' : ''}` },
-    h('span', { class: 'clock__city' }, p.city),
+    h('span', { class: 'clock__city' }, isEn() && p.city === 'København' ? 'Copenhagen' : p.city),
     h('span', { class: 'clock__time', 'data-clock': p.tz }),
     h('span', { class: 'clock__date', 'data-clockdate': p.tz }),
-    p.id === me.id ? h('span', { class: 'clock__you' }, '(dig)') : null);
+    p.id === me.id ? h('span', { class: 'clock__you' }, t('(dig)', '(you)')) : null);
 
   const d = 'M14 34 C 52 6, 84 50, 110 28 S 170 6, 206 32';
-  const line = svg('svg', { class: 'distance', viewBox: '0 0 220 62', role: 'img', 'aria-label': `${km} kilometer mellem jer` },
+  const line = svg('svg', { class: 'distance', viewBox: '0 0 220 62', role: 'img', 'aria-label': t(`${km} kilometer mellem jer`, `${km} kilometers between you`) },
     svg('path', { class: 'distance__path', d }),
     svg('circle', { class: 'distance__dot--a', cx: 14, cy: 34, r: 4.5 }),
     svg('circle', { class: 'distance__dot--b', cx: 206, cy: 32, r: 4.5 }),
@@ -31,9 +31,9 @@ export function renderClocks(el, me, partner) {
   if (isReduced() && line.pauseAnimations) { line.pauseAnimations(); line.setCurrentTime(4); }
 
   const tick = () => {
-    const t = now();
-    el.querySelectorAll('[data-clock]').forEach((n) => { n.textContent = fmtTime(t, n.dataset.clock); });
-    el.querySelectorAll('[data-clockdate]').forEach((n) => { n.textContent = fmtShort(t, n.dataset.clockdate); });
+    const nowMs = now();
+    el.querySelectorAll('[data-clock]').forEach((n) => { n.textContent = fmtTime(nowMs, n.dataset.clock); });
+    el.querySelectorAll('[data-clockdate]').forEach((n) => { n.textContent = fmtShort(nowMs, n.dataset.clockdate); });
   };
   currentTick = tick;
   tick();

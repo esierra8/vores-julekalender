@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Skriv · Vores Julekalender</title>
+  <title data-en="Write · Our Christmas Calendar">Skriv · Vores Julekalender</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#F6EFE3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1A1513" media="(prefers-color-scheme: dark)">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/app.css?v=3">
-  <script type="module" src="assets/js/write.js?v=3"></script>
+  <link rel="stylesheet" href="assets/css/app.css?v=4">
+  <script type="module" src="assets/js/write.js?v=4"></script>
 </head>
 <body>
   <!-- Motif sprite (static, author-written). -->
@@ -46,17 +46,17 @@
     <section id="screen-write">
       <header class="topbar">
         <div class="wrap topbar__in">
-          <a class="brand" href="index.html" aria-label="Vores Julekalender"><svg class="icon-heart" aria-hidden="true"><use href="#i-heart"/></svg><span class="brand__txt">Vores Julekalender</span></a>
-          <nav class="topbar__nav"><a class="btn btn--ghost" href="index.html">← Kalender<span class="gloss" lang="en">Calendar</span></a></nav>
+          <a class="brand" href="index.html" aria-label="Vores Julekalender" data-en-label="Our Christmas Calendar"><svg class="icon-heart" aria-hidden="true"><use href="#i-heart"/></svg><span class="brand__txt" data-en="Our Christmas Calendar">Vores Julekalender</span></a>
+          <nav class="topbar__nav"><a class="btn btn--ghost" href="index.html" data-en="← Calendar">← Kalender</a></nav>
         </div>
       </header>
       <div class="wrap write-layout">
         <aside class="write-side">
-          <h1 id="write-title">Skriv</h1>
+          <h1 id="write-title" data-en="Write">Skriv</h1>
           <div id="write-summary"></div>
           <ol id="write-list" class="wlist"></ol>
         </aside>
-        <section id="editor" class="editor" aria-label="Rediger låge"></section>
+        <section id="editor" class="editor" aria-label="Rediger låge" data-en-label="Edit door"></section>
       </div>
     </section>
   </main>
@@ -64,7 +64,7 @@
   <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
     <div class="sheet__bar">
       <p id="sheet-title" class="micro"></p>
-      <button class="icon-btn" type="button" data-act="close-sheet" aria-label="Luk">✕</button>
+      <button class="icon-btn" type="button" data-act="close-sheet" aria-label="Luk" data-en-label="Close">✕</button>
     </div>
     <div id="sheet-body" class="sheet__body"></div>
   </dialog>
