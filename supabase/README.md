@@ -6,7 +6,8 @@
 
 ## Applied (Fri Nov 27, 2026)
 Ran in one SQL-editor run: `migrations/0001_schema.sql`, `0002_rpc.sql`, `0003_storage.sql`, `seed/0001_base.sql`.
-Not yet applied: `seed/0002_seeds.sql` (traditions / words per recipient, from the UI/UX session's M3 decision).
+Applied later the same night: `seed/0002_seeds.sql` (25 tradition/word seeds per recipient, "Din jul, min jul").
+Test data (placeholder notes, replies, test-clock and temporary sessions) was wiped before go-live: 0 sessions, 0 notes, 0 replies, 0 claimed. Two unreferenced test images remain in `jul-photos` (harmless; delete in Dashboard → Storage if you like).
 
 Verified:
 - 25 days, 50 empty doors, 10 `public.jul_*` RPCs, `jul-photos` bucket (public, insert-only policy).
