@@ -5,28 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skriv · Vores Julekalender</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#b8252f">
-  <link rel="stylesheet" href="assets/css/app.css?v=1">
+  <meta name="theme-color" content="#F6EFE3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A1513" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/app.css?v=2">
+  <script type="module" src="assets/js/write.js?v=2"></script>
 </head>
-<body class="page page--write">
-  <div id="test-banner" class="test-banner" hidden>TEST CLOCK — intet bliver gemt</div>
+<body>
+  <!-- Motif sprite (static, author-written). -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#E8590C"/><stop offset=".5" stop-color="#F5A524"/><stop offset="1" stop-color="#FFE7A0"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-heart" viewBox="-46 -62 92 102">
+    <line x1="0" y1="-36" x2="0" y2="-61" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <g transform="rotate(45)">
+      <path d="M-25 -25 A25 25 0 0 1 25 -25 Z" fill="#C8102E"/>
+      <path d="M-25 25 A25 25 0 0 1 -25 -25 Z" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+      <rect x="-25" y="-25" width="50" height="50" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+      <rect x="-25" y="-25" width="16.67" height="16.67" fill="#C8102E"/>
+      <rect x="8.33" y="-25" width="16.67" height="16.67" fill="#C8102E"/>
+      <rect x="-8.33" y="-8.33" width="16.67" height="16.67" fill="#C8102E"/>
+      <rect x="-25" y="8.33" width="16.67" height="16.67" fill="#C8102E"/>
+      <rect x="8.33" y="8.33" width="16.67" height="16.67" fill="#C8102E"/>
+    </g>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-bow" viewBox="0 0 24 24"><path fill="#F5C66B" d="M12 12C7 4 2 7 4.5 12.5 6.4 16 9.8 14 12 12zM12 12c5-8 10-5 7.5.5C17.6 16 14.2 14 12 12z"/><path d="M12 12l-4 9M12 12l4 9" stroke="#F5C66B" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="#C9962B"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z"/></symbol>
+</svg>
 
-  <header class="site-header">
-    <nav class="site-nav">
-      <a class="link-btn" href="index.html">← Kalenderen</a>
-    </nav>
-    <div class="site-brand">
-      <h1 class="site-title" id="write-title">Skriv</h1>
-      <p class="site-sub" id="write-sub"></p>
-    </div>
-  </header>
+  <div id="test-banner" class="test-banner" role="status" hidden></div>
 
-  <main class="site-main">
-    <div id="write-list" class="write-list" aria-label="Låger"></div>
-    <section id="editor" class="editor" aria-label="Rediger låge" hidden></section>
+  <main id="app">
+    <section id="screen-write">
+      <header class="topbar">
+        <div class="wrap topbar__in">
+          <a class="brand" href="index.html"><svg class="icon-heart" aria-hidden="true"><use href="#i-heart"/></svg>Vores Julekalender</a>
+          <nav class="topbar__nav"><a class="btn btn--ghost" href="index.html">← Kalender<span class="gloss" lang="en">Calendar</span></a></nav>
+        </div>
+      </header>
+      <div class="wrap write-layout">
+        <aside class="write-side">
+          <h1 id="write-title">Skriv</h1>
+          <div id="write-summary"></div>
+          <ol id="write-list" class="wlist"></ol>
+        </aside>
+        <section id="editor" class="editor" aria-label="Rediger låge"></section>
+      </div>
+    </section>
   </main>
 
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet__bar">
+      <p id="sheet-title" class="micro"></p>
+      <button class="icon-btn" type="button" data-act="close-sheet" aria-label="Luk">✕</button>
+    </div>
+    <div id="sheet-body" class="sheet__body"></div>
+  </dialog>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/js/write.js?v=1"></script>
 </body>
 </html>

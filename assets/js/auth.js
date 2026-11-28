@@ -1,8 +1,12 @@
-// Sign-in / first-time claim overlay. One passphrase per person; the passphrase decides who you are.
-import { api, getToken, setToken, clearToken, errorText } from './api.js';
-import { h } from './util.js';
+// Sign-in / first-time claim overlay (docs/ui-ux-design.md §6.1, §6.2).
+// One passphrase per person; the passphrase decides who you are. Pre-auth we only know ids,
+// so the claim choice is labelled by city, never by name.
+import { api, getToken, setToken, clearToken } from './api.js';
+import { h, $, sleep } from './util.js';
+import { icon } from './motifs.js?v=2';
+import { bi, gloss, errNodes, codeOf, isReduced } from './format.js?v=2';
 
-const WHO_LABEL = { him: 'Ham — Des Moines', her: 'Hende — København' };
+const CITY = { him: ['Des Moines', 'Iowa, USA'], her: ['København', 'Danmark'] };
 
 // Resolves to jul_me(): { me:{id,name,tz,city,lat,lon}, partner:{...}, test_clock }
 export async function ensureSignedIn() {
@@ -10,8 +14,15 @@ export async function ensureSignedIn() {
     try { return await api.me(); }
     catch (e) { if (e.code !== 'unauthorized') throw e; }
   }
-  await showSignIn();
-  return api.me();
+  const overlay = await showSignIn();
+  try {
+    const info = await api.me();
+    await greet(info.me.name);
+    return info;
+  } finally {
+    overlay.remove();
+    document.body.classList.remove('is-locked');
+  }
 }
 
 export async function signOut() {
@@ -20,75 +31,130 @@ export async function signOut() {
   location.reload();
 }
 
+async function greet(name) {
+  const g = h('div', { class: 'greeting', role: 'status' }, `Hej ${name} ♥`);
+  document.body.append(g);
+  await sleep(isReduced() ? 300 : 650);
+  g.remove();
+}
+
+function pwField(id, labelKids, autocomplete, helpKids) {
+  const input = h('input', { id, class: 'input', type: 'password', autocomplete, minlength: '12', required: true, 'aria-describedby': helpKids ? `${id}-help` : null });
+  const toggle = h('button', { type: 'button', 'aria-controls': id, onclick: () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Skjul' : 'Vis';
+  } }, 'Vis');
+  return {
+    input,
+    el: h('div', { class: 'field' },
+      h('label', { for: id }, labelKids),
+      h('div', { class: 'pw' }, input, toggle),
+      helpKids ? h('p', { class: 'help', id: `${id}-help` }, helpKids) : null),
+  };
+}
+
+const busy = (form, on) => {
+  form.querySelectorAll('button, input').forEach((el) => { el.disabled = on; });
+  form.classList.toggle('is-busy', on);
+};
+
 async function showSignIn() {
   let status = {};
   try { status = (await api.status()) || {}; } catch { /* offline: still show the form */ }
-  const unclaimed = Object.keys(status).filter((k) => status[k]);
+  const unclaimed = ['him', 'her'].filter((w) => status[w]);
+  let notice = null;
+  try {
+    if (sessionStorage.getItem('jul.notice') === 'unauthorized') notice = errNodes({ code: 'unauthorized' });
+    sessionStorage.removeItem('jul.notice');
+  } catch { /* ignore */ }
 
   return new Promise((resolve) => {
-    const done = (token) => { setToken(token); overlay.remove(); document.body.classList.remove('is-locked'); resolve(); };
+    const box = h('div', { class: 'auth card', 'aria-live': 'polite' });
+    const overlay = h('div', { class: 'auth-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Log ind' },
+      h('div', { class: 'auth-wrap' }, box));
+    const done = (token) => { setToken(token); resolve(overlay); };
+    const head = (title, lead) => [
+      icon('i-heart', 'auth__heart icon-heart'),
+      h('h1', {}, title),
+      h('p', { class: 'auth__lead' }, lead),
+    ];
 
-    // --- returning: one password field
-    const passInput = h('input', { type: 'password', name: 'pass', autocomplete: 'current-password', required: true, class: 'field__input' });
-    const signErr = h('p', { class: 'form-error', role: 'alert' });
-    const signForm = h('form', { class: 'signin__form' },
-      h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Din adgangskode'), passInput),
-      h('button', { type: 'submit', class: 'btn btn--primary btn--block' }, 'Log ind'),
-      signErr);
-    signForm.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      signErr.textContent = '';
-      busy(signForm, true);
-      try { done(await api.signIn(passInput.value)); }
-      catch (e) { signErr.textContent = errorText(e); passInput.select(); }
-      finally { busy(signForm, false); }
-    });
-
-    // --- first time: pick an UNCLAIMED identity + set a password
-    let first = null;
-    if (unclaimed.length) {
-      const radios = unclaimed.map((who, i) =>
-        h('label', { class: 'choice' },
-          h('input', { type: 'radio', name: 'who', value: who, required: true, checked: unclaimed.length === 1 && i === 0 }),
-          h('span', {}, WHO_LABEL[who] || who)));
-      const p1 = h('input', { type: 'password', autocomplete: 'new-password', minlength: '12', required: true, class: 'field__input' });
-      const p2 = h('input', { type: 'password', autocomplete: 'new-password', minlength: '12', required: true, class: 'field__input' });
-      const firstErr = h('p', { class: 'form-error', role: 'alert' });
-      const claimForm = h('form', { class: 'signin__form' },
-        h('fieldset', { class: 'choices' }, h('legend', { class: 'field__label' }, 'Hvem er du?'), radios),
-        h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Vælg en adgangskode'), p1),
-        h('label', { class: 'field' }, h('span', { class: 'field__label' }, 'Gentag adgangskoden'), p2),
-        h('p', { class: 'field__hint' }, 'Mindst 12 tegn. Tip: 3–4 tilfældige ord, fx “gran-kakao-sne-lys”. Den er kun din — del den ikke.'),
-        h('button', { type: 'submit', class: 'btn btn--primary btn--block' }, 'Gem og log ind'),
-        firstErr);
-      claimForm.addEventListener('submit', async (ev) => {
+    function renderSignIn(msg) {
+      const pw = pwField('pw', bi('Din adgangskode', 'Your password'), 'current-password');
+      const err = h('p', { class: 'err', role: 'alert' }, msg || '');
+      const form = h('form', { novalidate: true },
+        pw.el, err,
+        h('button', { class: 'btn btn--primary', type: 'submit' }, ...bi('Lås op', 'Unlock')));
+      form.addEventListener('submit', async (ev) => {
         ev.preventDefault();
-        firstErr.textContent = '';
-        const who = claimForm.querySelector('input[name=who]:checked')?.value;
-        if (p1.value !== p2.value) { firstErr.textContent = 'De to adgangskoder er ikke ens.'; return; }
-        busy(claimForm, true);
-        try { done(await api.claim(who, p1.value)); }
-        catch (e) { firstErr.textContent = errorText(e); }
-        finally { busy(claimForm, false); }
+        err.replaceChildren();
+        if (!pw.input.value) return;
+        busy(form, true);
+        try { done(await api.signIn(pw.input.value)); }
+        catch (e) {
+          err.replaceChildren(...errNodes(e));
+          if (!isReduced()) { pw.input.classList.remove('is-shaking'); void pw.input.offsetWidth; pw.input.classList.add('is-shaking'); }
+          busy(form, false);
+          pw.input.select();
+        }
       });
-      first = h('details', { class: 'signin__first', open: unclaimed.length === 2 },
-        h('summary', {}, 'Første gang her? Vælg din adgangskode'), claimForm);
+      box.replaceChildren(
+        ...head('Velkommen hjem', 'Vores Julekalender'),
+        form,
+        h('p', { class: 'auth__foot' }, ...bi('Lagt på hjemmeskærmen? Så skal du logge ind én gang dér også.', 'Added to your home screen? Sign in there once too.')),
+        unclaimed.length
+          ? h('p', { class: 'auth__foot' }, h('button', { class: 'link', type: 'button', onclick: () => renderClaim() }, 'Første gang her? Vælg din adgangskode'))
+          : null);
+      pw.input.focus();
     }
 
-    const overlay = h('div', { class: 'signin', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'signin-title' },
-      h('div', { class: 'signin__card' },
-        h('div', { class: 'signin__ornament', 'aria-hidden': 'true' }),
-        h('h1', { id: 'signin-title', class: 'signin__title' }, 'Vores Julekalender'),
-        h('p', { class: 'signin__sub' }, 'Des Moines ♥ København'),
-        signForm,
-        first));
+    function renderClaim() {
+      const radios = unclaimed.flatMap((w) => [
+        h('input', { type: 'radio', name: 'who', id: `who-${w}`, value: w, checked: unclaimed.length === 1 }),
+        h('label', { for: `who-${w}` }, `Jeg er i ${CITY[w][0]}`, h('small', {}, CITY[w][1])),
+      ]);
+      const p1 = pwField('pw1', bi('Vælg din adgangskode', 'Choose your password'), 'new-password',
+        ['Mindst 12 tegn. Tip: 3–4 tilfældige ord, fx »kakao sne lygte vinter«. ', h('b', { id: 'pw-count' }, '0 / 12')]);
+      const p2 = pwField('pw2', bi('Gentag adgangskoden', 'Repeat password'), 'new-password');
+      const err = h('p', { class: 'err', role: 'alert' });
+      const submit = h('button', { class: 'btn btn--primary', type: 'submit', disabled: true }, ...bi('Gem og gå ind', 'Save and enter'));
+      const form = h('form', { novalidate: true },
+        h('fieldset', { class: 'choice' }, h('legend', {}, ...bi('Hvor er du?', 'Where are you?')), radios),
+        p1.el, p2.el, err,
+        h('p', { class: 'help' }, ...bi('Skriv den ned et sikkert sted — den kan ikke gendannes herfra.', 'Write it down — it can’t be recovered from here.')),
+        submit);
+      const picked = () => form.querySelector('input[name=who]:checked')?.value;
+      const validate = () => {
+        const a = p1.input.value, b = p2.input.value;
+        $('#pw-count', form).textContent = `${Math.min(a.length, 99)} / 12`;
+        err.textContent = b && a !== b ? 'De to adgangskoder er ikke ens.' : '';
+        submit.disabled = !(picked() && a.length >= 12 && a === b);
+      };
+      form.addEventListener('input', validate);
+      form.addEventListener('change', validate);
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (submit.disabled) return;
+        err.replaceChildren();
+        busy(form, true);
+        try { done(await api.claim(picked(), p1.input.value)); }
+        catch (e) {
+          busy(form, false);
+          err.replaceChildren(...errNodes(e));
+          if (codeOf(e) === 'already_claimed') setTimeout(() => { unclaimed.splice(unclaimed.indexOf(picked()), 1); renderSignIn(); }, 1500);
+          validate();
+        }
+      });
+      box.replaceChildren(
+        ...head('Vores Julekalender', bi('Første gang her?', 'First time here?')),
+        form,
+        h('p', { class: 'auth__foot' }, 'Har du allerede en adgangskode? ', h('button', { class: 'link', type: 'button', onclick: () => renderSignIn() }, 'Log ind')));
+      (unclaimed.length === 1 ? p1.input : form.querySelector('input[name=who]'))?.focus();
+    }
+
     document.body.classList.add('is-locked');
     document.body.append(overlay);
-    (unclaimed.length === 2 ? overlay.querySelector('input[name=who]') : passInput)?.focus();
+    renderSignIn(notice ? h('span', {}, notice) : '');
   });
-}
-
-function busy(form, on) {
-  form.querySelectorAll('button, input').forEach((el) => { el.disabled = on; });
-  form.classList.toggle('is-busy', on);
 }

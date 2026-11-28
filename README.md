@@ -15,12 +15,15 @@ It is a static site (plain HTML + CSS + ES modules, no build step, no npm depend
 index.html              the calendar (opening doors, replies)
 write.html              "Skriv til ..." - write the doors your partner will open
 .nojekyll               tells GitHub Pages not to run Jekyll
-assets/css/app.css      the Nordic hygge stylesheet for both pages
+assets/css/app.css      the stylesheet for both pages (light "Dag" + dark "Aften" via prefers-color-scheme)
 assets/js/config.js     Supabase URL / publishable key / bucket
 assets/js/api.js        fetch wrapper for the RPCs, error texts, photo upload
 assets/js/auth.js       sign-in / first-time claim overlay
 assets/js/util.js       DOM helper h(), Danish date labels, toast, server clock
-assets/js/header.js     clocks, distance arc, adventskrans, kalenderlys
+assets/js/format.js     Intl helpers, pronouns, English glosses, toast, test banner (both pages)
+assets/js/motifs.js     inline-SVG builders: kalenderlys, adventskrans
+assets/js/header.js     the two clocks and the distance line
+assets/js/letter.js     the <dialog> sheet and the letter view (also used for "Se som hende")
 assets/js/photo.js      resize (max 1600px, JPEG 0.82) and upload a photo
 assets/js/calendar.js   calendar page logic
 assets/js/write.js      write page logic (list, editor, drafts)
@@ -42,7 +45,7 @@ Then open http://localhost:8000. Use relative paths only: the site is served fro
 2. Settings -> Pages -> Source: "Deploy from a branch", branch `main`, folder `/ (root)`.
 3. The site appears at `https://<user>.github.io/vores-julekalender/`.
 
-On every deploy, bump the `?v=N` query string on the CSS and JS references (`index.html`, `write.html`, and `assets/js/config.js` `VERSION`) so phones do not keep serving cached files.
+On every deploy, bump the `?v=N` query string on the CSS and JS references in `index.html` and `write.html`, **and** on the imports of the modules that change often (`format.js`, `motifs.js`, `header.js`, `letter.js`, `auth.js`; e.g. `from './format.js?v=2'`; keep the number identical everywhere, or the browser loads two copies). `api.js`, `util.js`, `photo.js` and `config.js` are imported without a version.
 
 ## Database, test clock and reset
 
