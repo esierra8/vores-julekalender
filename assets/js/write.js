@@ -1,15 +1,15 @@
 // "Skriv til hende / Skriv til ham": list + editor + frozen view. Ported from design/prototype.html
 // (docs/ui-ux-design.md §6.7, §9.4, §12) onto the real api.* calls.
 import { api, photoUrl } from './api.js';
-import { ensureSignedIn } from './auth.js?v=2';
+import { ensureSignedIn } from './auth.js?v=3';
 import { h, $, setServerNow, now } from './util.js';
 import { pickResizeUpload } from './photo.js';
 import {
   PRON, cap, fmtTime, fmtShort, fmtWeekday, dateLong, rel, kmText,
-  gloss, bi, applyWho, setBanner, showToast, handleError, errNodes, codeOf, store, isReduced,
-} from './format.js?v=2';
-import { icon } from './motifs.js?v=2';
-import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, wordBlock, snow } from './letter.js?v=2';
+  gloss, bi, applyWho, glossButton, setBanner, showToast, handleError, errNodes, codeOf, store, isReduced,
+} from './format.js?v=3';
+import { icon } from './motifs.js?v=3';
+import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, wordBlock, snow } from './letter.js?v=3';
 
 const FIELD_KEYS = ['note', 'extra_kind', 'memory_caption', 'photo_path', 'task', 'gift_hint', 'date_idea'];
 const EXTRAS = ['tradition', 'memory', 'task'];
@@ -42,6 +42,7 @@ async function main() {
     return;
   }
   applyWho(ctx.me);
+  if (!$('.topbar .gloss-toggle')) $('.topbar__nav').prepend(glossButton());
   setBanner(ctx.test_clock, ctx.me);
   initSheet();
   wireEvents();

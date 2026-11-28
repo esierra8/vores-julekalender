@@ -3,8 +3,8 @@
 // so the claim choice is labelled by city, never by name.
 import { api, getToken, setToken, clearToken } from './api.js';
 import { h, $, sleep } from './util.js';
-import { icon } from './motifs.js?v=2';
-import { bi, gloss, errNodes, codeOf, isReduced } from './format.js?v=2';
+import { icon } from './motifs.js?v=3';
+import { bi, gloss, errNodes, codeOf, isReduced, glossButton } from './format.js?v=3';
 
 const CITY = { him: ['Des Moines', 'Iowa, USA'], her: ['København', 'Danmark'] };
 
@@ -72,6 +72,7 @@ async function showSignIn() {
   return new Promise((resolve) => {
     const box = h('div', { class: 'auth card', 'aria-live': 'polite' });
     const overlay = h('div', { class: 'auth-overlay', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Log ind' },
+      glossButton('gloss-toggle--corner'),
       h('div', { class: 'auth-wrap' }, box));
     const done = (token) => { setToken(token); resolve(overlay); };
     const head = (title, lead) => [

@@ -2,8 +2,8 @@
 // and the write page ("Se som hende" preview). All server text goes in through textContent.
 import { h, $ } from './util.js';
 import { photoUrl } from './api.js';
-import { icon, krans } from './motifs.js?v=2';
-import { bi, gloss, dateLong, ordEn } from './format.js?v=2';
+import { icon, krans } from './motifs.js?v=3';
+import { bi, gloss, dateLong, ordEn } from './format.js?v=3';
 
 // ---------------------------------------------------------------- sheet
 let lastFocus = null;

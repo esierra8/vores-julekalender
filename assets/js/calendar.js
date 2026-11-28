@@ -1,17 +1,17 @@
 // The calendar page: hero, adventskrans, door grid, door stage (swing) and letter view, replies.
 // Ported from design/prototype.html (docs/ui-ux-design.md §12) onto the real api.* calls.
 import { api, photoUrl } from './api.js';
-import { ensureSignedIn, signOut } from './auth.js?v=2';
+import { ensureSignedIn, signOut } from './auth.js?v=3';
 import { h, $, setServerNow, now, sleep } from './util.js';
 import { pickResizeUpload } from './photo.js';
 import {
   PRON, fmtWeekday, ymdIn, hmIn, dayMonth, rel, kmText, hello, HELLO_EN,
-  gloss, bi, isReduced, applyWho, toggleGloss, glossIsOn, setBanner, showToast, hideToast,
+  gloss, bi, isReduced, applyWho, glossButton, setBanner, showToast, hideToast,
   handleError, errNodes, codeOf,
-} from './format.js?v=2';
-import { renderClocks, tickClocks } from './header.js?v=2';
-import { svg, icon, kalenderlys, krans, KRANS_DATES } from './motifs.js?v=2';
-import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, snow } from './letter.js?v=2';
+} from './format.js?v=3';
+import { renderClocks, tickClocks } from './header.js?v=3';
+import { svg, icon, kalenderlys, krans, KRANS_DATES } from './motifs.js?v=3';
+import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, snow } from './letter.js?v=3';
 
 let ctx = null;          // jul_me(): {me, partner, test_clock}
 let cal = null;          // jul_calendar()
@@ -60,11 +60,7 @@ function renderChrome() {
   const link = $('#nav-write');
   link.replaceChildren(h('span', {}, '✎ Skriv', h('span', { class: 'wide-only' }, ` til ${pr.obj}`)), gloss(`Write for ${pr.en}`));
   link.setAttribute('aria-label', `Skriv til ${pr.obj}`);
-  syncMenu();
-}
-function syncMenu() {
-  const s = $('[data-menu-state="gloss"]');
-  if (s) s.textContent = glossIsOn() ? 'til' : 'fra';
+  if (!$('.topbar .gloss-toggle')) link.before(glossButton());
 }
 
 function wireEvents() {
@@ -77,7 +73,6 @@ function wireEvents() {
   document.addEventListener('click', (e) => {
     const m = e.target.closest('[data-menu]');
     if (!m) return;
-    if (m.dataset.menu === 'gloss') { toggleGloss(); syncMenu(); }
     if (m.dataset.menu === 'signout') signOut();
     const menu = m.closest('details');
     if (menu) menu.open = false;

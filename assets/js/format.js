@@ -74,6 +74,8 @@ export function initRoot() {
   const apply = () => { root.dataset.motion = mq.matches ? 'reduce' : ''; };
   apply();
   mq.addEventListener?.('change', apply);
+  const pref = lsGet(GLOSS_KEY); // before sign-in: honour a saved choice
+  if (pref) root.dataset.gloss = pref;
 }
 initRoot();
 
@@ -82,14 +84,31 @@ export function applyWho(me) {
   root.dataset.who = me.id;
   const pref = lsGet(GLOSS_KEY);
   root.dataset.gloss = (pref ? pref === 'on' : me.id === 'him') ? 'on' : 'off';
+  document.dispatchEvent(new Event('jul:gloss'));
 }
 export function toggleGloss() {
   const on = root.dataset.gloss !== 'on';
   root.dataset.gloss = on ? 'on' : 'off';
   lsSet(GLOSS_KEY, on ? 'on' : 'off');
+  document.dispatchEvent(new Event('jul:gloss'));
   return on;
 }
 export const glossIsOn = () => root.dataset.gloss === 'on';
+
+// Visible "EN" switch for the header / sign-in card. Every copy stays in sync via 'jul:gloss'.
+export function glossButton(extraClass = '') {
+  const b = h('button', {
+    type: 'button', class: `gloss-toggle ${extraClass}`.trim(), lang: 'en',
+    title: 'Vis engelsk oversættelse · Show English translation',
+    'aria-label': 'English translation',
+    onclick: () => toggleGloss(),
+  }, h('span', { class: 'gloss-toggle__txt', 'aria-hidden': 'true' }, 'EN'),
+     h('span', { class: 'gloss-toggle__track', 'aria-hidden': 'true' }, h('span', { class: 'gloss-toggle__knob' })));
+  const sync = () => b.setAttribute('aria-pressed', String(glossIsOn()));
+  sync();
+  document.addEventListener('jul:gloss', sync);
+  return b;
+}
 
 // ---------------------------------------------------------------- local JSON storage (drafts etc.)
 export const store = {
