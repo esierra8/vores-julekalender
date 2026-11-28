@@ -1,0 +1,1614 @@
+<!doctype html>
+<html lang="da" data-who="her" data-gloss="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6EFE3">
+<title>Vores Julekalender — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Vores Julekalender — prototype stylesheet
+   Lift sections in order into assets/css/app.css (see docs/ui-ux-design.md §12).
+   ===================================================================== */
+
+/* == tokens == */
+:root{
+  --paper:#F6EFE3; --paper-2:#EFE5D3; --card:#FCF8F1;
+  --ink:#2B2420; --ink-2:#6B5E54;
+  --red:#C8102E; --red-deep:#9E0B22; --ink-on-red:#FFFFFF;
+  --pine:#1F4D3A; --pine-2:#2F6B52; --ink-on-pine:#FFFFFF;
+  --gold:#C9962B; --gold-ink:#8A6414; --glow:#F5C66B;
+  --line:#DCCDB6; --test:#B3261E; --kraft:#D8B98A;
+
+  --font-display:"Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui:"Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-hand:"Caveat", "Bradley Hand", "Segoe Print", cursive;
+
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+  --r-sm:6px; --r-md:12px; --r-lg:20px; --r-pill:999px;
+  --shadow-paper:0 1px 0 rgba(43,36,32,.06), 0 8px 20px -10px rgba(43,36,32,.30);
+  --shadow-lift:0 18px 40px -18px rgba(43,36,32,.45);
+  --ease-out:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.34,1.4,.64,1);
+  --t-fast:160ms; --t-med:320ms; --t-slow:700ms;
+  --banner-h:0px;
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .14 0 0 0 0 .12 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:#1A1513; --paper-2:#241D19; --card:#2A221D;
+  --ink:#F3EADC; --ink-2:#BFAF9E;
+  --red:#E0485A; --red-deep:#FF9AA5; --ink-on-red:#1A1513;
+  --pine:#7FB497; --pine-2:#5E9C7E; --ink-on-pine:#1A1513;
+  --gold-ink:#E2B355; --line:#4A3D34; --kraft:#C9A876;
+  --shadow-paper:0 1px 0 rgba(0,0,0,.3), 0 8px 20px -10px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1A1513; --paper-2:#241D19; --card:#2A221D;
+    --ink:#F3EADC; --ink-2:#BFAF9E;
+    --red:#E0485A; --red-deep:#FF9AA5; --ink-on-red:#1A1513;
+    --pine:#7FB497; --pine-2:#5E9C7E; --ink-on-pine:#1A1513;
+    --gold-ink:#E2B355; --line:#4A3D34; --kraft:#C9A876;
+    --shadow-paper:0 1px 0 rgba(0,0,0,.3), 0 8px 20px -10px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+
+/* == base == */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;font-family:var(--font-ui);font-size:1.0625rem;line-height:1.55;color:var(--ink);background-color:var(--paper);background-image:var(--noise);padding-top:var(--banner-h)}
+body:has(dialog[open]){overflow:hidden}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;line-height:1.15;margin:0;font-variation-settings:"SOFT" 50}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 var(--s4)}
+.micro{display:block;font-size:.75rem;line-height:1.3;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--ink-2)}
+.gloss{display:none;font-size:.78em;font-weight:600;font-style:italic;letter-spacing:0;text-transform:none;opacity:.8}
+[data-gloss="on"] .gloss{display:block}
+.help{font-size:.85rem;color:var(--ink-2)}
+.visually-hidden{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--gold-ink);outline-offset:3px}
+.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:var(--s2) var(--s5);border:0;border-radius:var(--r-pill);font-weight:800;line-height:1.2;cursor:pointer;text-decoration:none;text-align:center;transition:background var(--t-fast),transform var(--t-fast)}
+.btn:active{transform:translateY(1px)}
+.btn--primary{background:var(--red);color:var(--ink-on-red)}
+.btn--primary:hover{background:color-mix(in srgb,var(--red) 85%,#000)}
+.btn--ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn--ghost:hover{background:var(--paper-2)}
+.btn--small{min-height:36px;padding:var(--s1) var(--s4);font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn .gloss{font-weight:600}
+.icon-btn{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;font-size:1.3rem;line-height:1}
+.icon-btn:hover{background:var(--paper-2)}
+.card{background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-paper)}
+.link{background:none;border:0;padding:var(--s2);color:var(--red-deep);font-weight:800;text-decoration:underline;cursor:pointer}
+.input{width:100%;min-height:44px;padding:var(--s3);border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--paper);color:var(--ink)}
+.input:focus{outline:3px solid var(--gold-ink);outline-offset:1px}
+textarea.input{resize:vertical;line-height:1.5}
+.is-shaking{animation:shake .3s ease-in-out}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* == motifs == */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.flame{fill:url(#g-flame);transform-box:fill-box;transform-origin:50% 100%;animation:flicker 2.4s ease-in-out infinite alternate}
+.flame--in{fill:#FFF6D6;animation-duration:1.9s}
+@keyframes flicker{0%{transform:scaleY(1) rotate(-1.5deg);opacity:.92}35%{transform:scaleY(1.07) rotate(1.5deg);opacity:1}70%{transform:scaleY(.94) rotate(-.5deg)}100%{transform:scaleY(1.03) rotate(2deg);opacity:.96}}
+.halo{fill:var(--glow);opacity:.28;transform-box:fill-box;transform-origin:center}
+.halo--together{opacity:.6;animation:bloom 1.2s var(--ease-out) 1}
+@keyframes bloom{from{opacity:0;transform:scale(.3)}to{opacity:.6;transform:scale(1)}}
+.is-lighting .flame{animation:light-up .6s var(--ease-spring) both, flicker 2.4s ease-in-out .6s infinite alternate}
+@keyframes light-up{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.kl__wax{fill:#FBF3E4;stroke:#DCCDB6;stroke-width:1}
+.kl__ticks line{stroke:#C8102E;stroke-width:1.3}
+.kl__num{font:800 9px var(--font-ui);fill:var(--red-deep)}
+.kl__wick{stroke:#2B2420;stroke-width:1.6;stroke-linecap:round}
+.kl__plate{fill:var(--pine)}
+.icon-heart{color:var(--ink-2)}
+
+/* == header == */
+.topbar{position:sticky;top:var(--banner-h);z-index:20;background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar__in{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:56px}
+.brand{display:flex;align-items:center;gap:var(--s2);font-family:var(--font-display);font-weight:600;font-size:1.15rem;color:var(--ink);text-decoration:none;white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}
+.topbar__nav .btn{white-space:nowrap}
+@media (max-width:479px){.brand{font-size:1rem}.wide-only{display:none}.topbar__nav .btn .gloss{display:none}}
+.brand svg{width:24px;height:27px}
+.topbar__nav{display:flex;align-items:center;gap:var(--s1)}
+.topbar__nav .btn{min-height:40px;padding:var(--s1) var(--s4)}
+.menu{position:relative}
+.menu summary{list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu__pop{position:absolute;right:0;top:48px;z-index:30;min-width:230px;padding:var(--s2);display:grid;gap:2px;background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-lift)}
+.menu__pop button{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);width:100%;min-height:44px;padding:var(--s2) var(--s3);border:0;border-radius:var(--r-sm);background:transparent;text-align:left;cursor:pointer;font-weight:700}
+.menu__pop button:hover{background:var(--paper-2)}
+.clocks{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--s2);padding:var(--s3) 0 var(--s1);max-width:620px;margin:0 auto}
+.clock{display:flex;flex-direction:column;line-height:1.15;min-width:76px}
+.clock--right{align-items:flex-end;text-align:right}
+.clock__city{font-size:.8rem;font-weight:800;color:var(--ink-2)}
+.clock__time{font-family:var(--font-display);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.clock__date{font-size:.8rem;color:var(--ink-2)}
+.clock__you{font-family:var(--font-hand);font-size:1.1rem;line-height:1;color:var(--red-deep)}
+.distance{display:block;width:100%;height:auto;max-height:66px;overflow:visible}
+.distance__path{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:3 6;stroke-linecap:round}
+.distance__dot--a{fill:var(--red)} .distance__dot--b{fill:var(--pine)}
+.distance__heart{fill:var(--red)}
+.distance__label{font-family:var(--font-hand);font-size:17px;font-weight:700;fill:var(--ink)}
+
+/* == hero == */
+.cal-layout{display:grid;grid-template-areas:"side" "doors" "krans";gap:var(--s5);padding:var(--s4) 0 calc(var(--s8) + 40px)}
+.cal-side{grid-area:side}.cal-doors{grid-area:doors}.krans{grid-area:krans}
+@media (min-width:900px){.cal-layout{grid-template-columns:320px minmax(0,600px);grid-template-rows:auto 1fr;grid-template-areas:"side doors" "krans doors";justify-content:center;align-items:start;column-gap:var(--s6)}}
+.greet{font-size:1.5rem;margin-bottom:var(--s3)}
+.hero{display:grid;grid-template-columns:52px 1fr;gap:var(--s4);align-items:center;padding:var(--s4) var(--s5) var(--s4) var(--s4)}
+.hero h2{font-size:1.55rem;margin-top:2px}
+.hero__text{margin:var(--s1) 0 var(--s3)}
+.hero__sub{font-size:.9rem;color:var(--ink-2);margin-top:var(--s2)}
+.hero__sub + .hero__sub{margin-top:var(--s1)}
+.hero .btn{margin-top:var(--s1)}
+.kalenderlys{display:block;width:52px;height:auto;overflow:visible}
+
+/* == krans == */
+.krans{margin-top:var(--s4);text-align:center}
+.krans-svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;overflow:visible}
+.krans__ring{fill:none;stroke:var(--pine);stroke-width:20}
+.krans__leaves{fill:none;stroke:var(--pine-2);stroke-width:12;stroke-dasharray:2 7;stroke-linecap:round}
+.krans__leaves2{fill:none;stroke:#4C9A75;stroke-width:4;stroke-dasharray:1 10;stroke-linecap:round;opacity:.75}
+.berry{fill:#C8102E}
+.kcandle{cursor:pointer;outline:none}
+.kcandle__body{fill:#FBF3E4;stroke:#DCCDB6;stroke-width:1}
+.kcandle:focus-visible .kcandle__body{stroke:var(--gold-ink);stroke-width:3}
+.kcandle__num{font:600 12px var(--font-display);fill:#C8102E}
+.kcandle__date{font:800 11px var(--font-ui);fill:var(--ink-2)}
+.krans__cap{font-size:.9rem;color:var(--ink-2);margin-top:var(--s1)}
+
+/* == door tile == */
+.grid{list-style:none;margin:0;padding:var(--s2) 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2)}
+@media (min-width:600px){.grid{gap:var(--s3)}}
+.grid li{min-width:0}
+.door{--panel:var(--card);--num:var(--ink);position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:var(--r-sm);background:transparent;perspective:760px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.door__inside{position:absolute;inset:0;border-radius:inherit;display:grid;align-items:center;justify-items:end;padding-right:14%;background:radial-gradient(120% 90% at 70% 40%,#3A7A5D,#1F4D3A 70%);box-shadow:inset 0 3px 10px rgba(0,0,0,.4);color:#F5C66B;font-size:clamp(.8rem,3vw,1.15rem)}
+.door__panel{position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;align-content:center;background:var(--panel);color:var(--num);box-shadow:var(--shadow-paper),inset 0 0 0 1px var(--line);transform-origin:0 50%;transition:transform var(--t-slow) var(--ease-out);backface-visibility:hidden}
+.door__num{font-family:var(--font-display);font-weight:600;font-size:clamp(1.1rem,5vw,2.3rem);line-height:1;font-variation-settings:"SOFT" 60,"opsz" 72}
+.door__glyph{position:absolute;right:8%;bottom:8%;width:clamp(10px,2.6vw,15px);height:clamp(10px,2.6vw,15px);color:var(--ink-2)}
+.door__bow{position:absolute;right:3%;top:3%;width:clamp(14px,4.2vw,24px);height:clamp(14px,4.2vw,24px)}
+.door__star{width:40%;height:40%;color:var(--gold)}
+.door__heart{width:64%;height:64%;color:#F6EFE3}
+.door__corner{position:absolute;left:8%;top:6%;font-family:var(--font-display);font-weight:600;font-size:clamp(.6rem,2.3vw,.85rem);color:#F6EFE3}
+.door__sub{display:none}
+@media (min-width:600px){.door__sub{display:block;position:absolute;left:8%;bottom:7%;font-size:.6rem;font-weight:800;letter-spacing:.03em;color:var(--gold-ink)}}
+.door[data-state="locked"]{--panel:var(--paper-2);--num:var(--ink-2);cursor:default}
+.door[data-state="locked"] .door__star{color:var(--ink-2)}
+.door[data-state="soon"] .door__panel{box-shadow:var(--shadow-paper);border:2px dashed color-mix(in srgb,var(--ink-2) 55%,transparent)}
+.door[data-state="ready"]{--panel:var(--red);--num:#fff}
+.door[data-state="ready"] .door__panel{animation:breathe 3.2s ease-in-out infinite;box-shadow:var(--shadow-paper)}
+.door[data-state="ready"] .door__sub{color:#FFE3A3}
+.door[data-state="ready"] .door__star{color:#FFE3A3}
+.door[data-state="ready"]:hover .door__panel{transform:translateY(-2px) rotateY(-7deg)}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,0),var(--shadow-paper)}50%{box-shadow:0 0 0 5px rgba(200,16,46,.28),var(--shadow-paper)}}
+.door[data-state="opened"] .door__panel{transform:rotateY(-30deg);box-shadow:6px 0 12px -6px rgba(0,0,0,.4),inset 0 0 0 1px var(--line)}
+.door[data-kind="sunday"] .door__panel::after{content:"";position:absolute;inset:3px;border-radius:4px;border:1.5px solid var(--gold);box-shadow:inset 0 0 0 2px var(--panel),inset 0 0 0 3.5px var(--gold);pointer-events:none}
+.door[data-kind="finale"]{--panel:#1F4D3A}
+.door[data-kind="finale"][data-state="locked"]{--panel:var(--paper-2)}
+.door[data-kind="finale"][data-state="locked"] .door__heart{opacity:.5;filter:saturate(.3)}
+.door[data-kind="finale"][data-state="locked"] .door__corner{color:var(--ink-2)}
+.door[data-kind="finale"][data-state="ready"] .door__panel{animation:breathe-gold 3.2s ease-in-out infinite}
+@keyframes breathe-gold{0%,100%{box-shadow:0 0 0 0 rgba(245,198,107,0),var(--shadow-paper)}50%{box-shadow:0 0 0 6px rgba(245,198,107,.55),var(--shadow-paper)}}
+.door[data-together]{box-shadow:0 0 0 3px var(--glow),0 0 22px 2px rgba(245,198,107,.7);animation:together-in 1.2s var(--ease-out) 1}
+@keyframes together-in{from{box-shadow:0 0 0 0 var(--glow),0 0 0 0 rgba(245,198,107,0)}}
+.door[data-today]{outline:2px solid var(--ink);outline-offset:2px}
+.door[data-today]::before{content:"I dag";position:absolute;top:-9px;left:50%;z-index:3;transform:translateX(-50%);padding:0 6px;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font-size:.56rem;font-weight:800;letter-spacing:.08em;line-height:15px;text-transform:uppercase;white-space:nowrap}
+.door:focus-visible{outline:3px solid var(--gold-ink);outline-offset:3px}
+.door.is-pop{animation:pop .32s var(--ease-spring)}
+.skeleton{aspect-ratio:1;border-radius:var(--r-sm);background:linear-gradient(90deg,var(--paper-2) 0%,var(--card) 50%,var(--paper-2) 100%);background-size:200% 100%;animation:shimmer 1.6s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+/* == sheet / stage / letter == */
+.sheet{position:fixed;inset:0;width:100%;max-width:100%;height:100%;max-height:100%;margin:0;padding:0;border:0;background-color:var(--paper);background-image:var(--noise);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.sheet::backdrop{background:rgba(26,21,19,.55)}
+.sheet[open]{animation:sheet-in var(--t-med) var(--ease-out)}
+@keyframes sheet-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (min-width:700px){.sheet{inset:0;margin:auto;width:min(580px,92vw);height:fit-content;max-height:90dvh;border-radius:var(--r-lg);box-shadow:var(--shadow-lift)}}
+.sheet__bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s2) var(--s2) var(--s4);background:linear-gradient(var(--paper) 65%,transparent)}
+.sheet__body{position:relative;padding:0 var(--s4) calc(var(--s6) + env(safe-area-inset-bottom))}
+.sheet[data-theme="night"]{--paper:#0F2219;--paper-2:#17302A;--card:#1B362D;--ink:#F3EADC;--ink-2:#C9BBA8;--line:#2E4A3E;--red:#E0485A;--red-deep:#FF9AA5;--gold-ink:#E9C46A;--pine:#8FC3A5;--ink-on-red:#1A1513;background-image:radial-gradient(120% 70% at 50% 0%,#245640 0%,#0F2219 55%,#0B1410 100%);color-scheme:dark}
+.sheet[data-theme="night"] .sheet__bar{background:linear-gradient(#123024 65%,transparent)}
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.flake{position:absolute;top:-12px;width:var(--sz);height:var(--sz);border-radius:50%;background:#fff;opacity:.75;animation:fall var(--dur) linear var(--delay) infinite}
+@keyframes fall{to{transform:translate(var(--sway),110vh)}}
+
+.stage{display:grid;justify-items:center;gap:var(--s4);padding:var(--s3) 0 var(--s6);text-align:center}
+.stage.is-fading{opacity:0;transition:opacity .2s}
+.stage__frame{position:relative;width:min(62vw,250px);aspect-ratio:3/4;perspective:1200px;border-radius:var(--r-md)}
+.stage__inside{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 42%,#FFF1C8 0%,#F5C66B 22%,#C2652A 62%,#5A2410 100%);box-shadow:inset 0 0 40px rgba(0,0,0,.45);opacity:.35;transition:opacity var(--t-slow) var(--ease-out)}
+.stage.is-opening .stage__inside{opacity:1}
+.stage__door{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:inherit;cursor:pointer;display:grid;place-items:center;align-content:center;gap:var(--s2);color:#FFE3A3;background:linear-gradient(135deg,#D9324C 0%,#C8102E 42%,#9E0B22 100%);box-shadow:var(--shadow-lift);transform-origin:0 50%;transition:transform var(--t-slow) var(--ease-out);backface-visibility:hidden}
+.stage__door::before{content:"";position:absolute;inset:10px;border-radius:8px;border:2px dashed rgba(255,255,255,.35);pointer-events:none}
+.stage.is-opening .stage__door{transform:rotateY(-108deg)}
+.stage__num{font-family:var(--font-display);font-weight:600;font-size:5.5rem;line-height:1;font-variation-settings:"SOFT" 80,"opsz" 144}
+.stage__label{font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.stage__knob{position:absolute;right:11%;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF3C4,#C9962B 60%,#7A5410);animation:knob 2.4s ease-in-out infinite}
+@keyframes knob{0%,100%{box-shadow:0 2px 4px rgba(0,0,0,.45),0 0 0 0 rgba(245,198,107,0)}50%{box-shadow:0 2px 4px rgba(0,0,0,.45),0 0 0 8px rgba(245,198,107,.35)}}
+.stage[data-kind="sunday"] .stage__door::after{content:"";position:absolute;inset:4px;border-radius:10px;box-shadow:inset 0 0 0 2px #C9962B,inset 0 0 0 6.5px transparent,inset 0 0 0 8px #C9962B;pointer-events:none}
+.stage[data-kind="finale"] .stage__door{background:linear-gradient(135deg,#2F6B52,#1F4D3A 50%,#143326)}
+.stage__heart{width:62%;height:auto;color:#F6EFE3}
+.stage__star{width:40%;height:auto;color:#FFE3A3}
+.stage__hint{font-weight:700;color:var(--ink-2)}
+.stage__msg{min-height:1.3em;font-weight:800;color:var(--red-deep)}
+.sparkles{position:absolute;left:50%;top:45%;width:0;height:0}
+.spark{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#F5C66B;box-shadow:0 0 8px #F5C66B;opacity:0}
+.stage.is-opening .spark{animation:spark .65s var(--ease-out) .25s forwards}
+@keyframes spark{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+
+.letter{position:relative;z-index:1;display:grid;gap:var(--s4);max-width:34em;margin:0 auto;padding-top:var(--s1)}
+.letter.rise{animation:rise .45s var(--ease-spring) both}
+.letter.fade-in{animation:fade-in .2s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.letter__date{text-align:center}
+.letter__note{position:relative;overflow:hidden;padding:var(--s6) var(--s5) var(--s5);background:var(--card);border-radius:var(--r-md);box-shadow:var(--shadow-paper);font-family:var(--font-display);font-size:1.1875rem;line-height:1.6;white-space:pre-wrap;font-variation-settings:"SOFT" 50,"opsz" 14}
+.letter__note::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#C8102E 0 14px,#fff 14px 28px)}
+.letter__sig{margin-top:calc(var(--s3) * -1);padding-right:var(--s3);text-align:right;font-family:var(--font-hand);font-size:1.8rem;line-height:1;color:var(--red-deep)}
+.extra{padding:var(--s4);border:1.5px solid var(--line);border-radius:var(--r-md)}
+.extra > .micro{color:var(--pine)}
+.extra h3{font-size:1.15rem;margin:var(--s1) 0}
+.extra p{font-size:.97rem;line-height:1.5}
+.extra__task{font-family:var(--font-display);font-size:1.1rem !important;margin:var(--s1) 0 var(--s2)}
+.polaroid{max-width:300px;margin:var(--s3) auto 0;padding:10px 10px 12px;background:#fff;box-shadow:var(--shadow-paper);transform:rotate(-1.5deg)}
+.polaroid img,.ph{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.polaroid figcaption{padding-top:8px;text-align:center;font-family:var(--font-hand);font-size:1.35rem;line-height:1.2;color:#2B2420}
+.ph--a{background:linear-gradient(160deg,#9FB7C9,#E9D7B9 58%,#C98B6B)}
+.ph--b{background:linear-gradient(200deg,#2B3E57,#5F7FA0 45%,#E8C38A 100%)}
+.ph--c{background:linear-gradient(140deg,#D9C3A2,#B35A3F 55%,#3B2A26)}
+.word{padding:var(--s3) var(--s4);border:1.5px dashed var(--gold-ink);border-radius:var(--r-sm);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.word > .micro{color:var(--gold-ink)}
+.word__w{font-family:var(--font-display);font-weight:600;font-size:1.3rem}
+.word__p{font-style:italic;color:var(--ink-2)}
+.gift{filter:drop-shadow(0 6px 10px rgba(43,36,32,.18))}
+.gift > .micro,.date-card > .micro{margin-bottom:var(--s2)}
+.gift-tag{position:relative;margin-left:var(--s3);padding:var(--s4) var(--s5) var(--s4) 56px;background:var(--kraft);color:#2B2420;font-family:var(--font-hand);font-size:1.55rem;line-height:1.25;clip-path:polygon(30px 0,100% 0,100% 100%,30px 100%,0 50%);transform:rotate(-2deg);white-space:pre-wrap}
+.gift-tag::before{content:"";position:absolute;left:22px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px #A8875A}
+.date-card{padding:var(--s4);border:2px solid var(--pine);border-radius:var(--r-md);white-space:pre-wrap}
+.date-card > .micro{color:var(--pine)}
+.together{display:flex;align-items:flex-start;gap:var(--s2);padding:var(--s3) var(--s4);border-radius:var(--r-md);background:color-mix(in srgb,var(--glow) 32%,transparent);font-weight:700}
+.together--waiting{background:var(--paper-2);color:var(--ink-2);font-weight:600}
+.advent-head{text-align:center}
+.advent-head .krans-svg{max-width:220px}
+.advent-head h2{font-size:1.6rem;color:var(--gold-ink)}
+.finale-head{text-align:center}
+.finale-heart{width:84px;height:94px;color:var(--ink-2)}
+.finale-head h2{font-size:2.2rem}
+.finale-foot{text-align:center;font-family:var(--font-hand);font-size:1.5rem;color:var(--ink-2)}
+.ribbon{position:sticky;top:56px;z-index:4;justify-self:center;padding:4px 14px;border-radius:var(--r-pill);background:var(--ink);color:var(--paper);font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.replies .micro{margin-bottom:var(--s1)}
+.reply-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.reply--heart{font-size:1.5rem;line-height:1;color:var(--red)}
+.reply--text{flex-basis:100%;padding:var(--s3) var(--s4);background:var(--card);border-radius:var(--r-md) var(--r-md) var(--r-md) 4px;box-shadow:var(--shadow-paper);font-family:var(--font-display);font-style:italic;white-space:pre-wrap}
+.reply--photo{flex-basis:100%}
+.composer{display:grid;gap:var(--s3);padding-top:var(--s4);border-top:1px solid var(--line)}
+.composer__row{display:flex;align-items:center;gap:var(--s3);font-weight:800}
+.heart-btn{width:56px;height:56px;flex:none;display:grid;place-items:center;border:2px solid var(--red);border-radius:50%;background:transparent;color:var(--red);cursor:pointer}
+.heart-btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2}
+.heart-btn[aria-pressed="true"]{background:var(--red);color:var(--ink-on-red);cursor:default}
+.heart-btn[aria-pressed="true"] svg{fill:currentColor}
+.heart-btn.is-pop{animation:pop .4s var(--ease-spring)}
+.composer__actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
+label.btn:focus-within{outline:3px solid var(--gold-ink);outline-offset:3px}
+.composer__text,.composer__photo{display:grid;gap:var(--s2)}
+.composer__send{display:flex;justify-content:flex-end;gap:var(--s2)}
+.composer__msg{min-height:1.2em;font-size:.9rem;font-weight:700;color:var(--red-deep)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:var(--s5) var(--s3);margin:var(--s4) 0 var(--s5)}
+.gallery figure{margin:0;text-align:center}
+.gallery .door{pointer-events:none}
+.gallery figcaption{margin-top:var(--s2);font-size:.78rem;font-weight:700;color:var(--ink-2);line-height:1.25}
+.sample-btns{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+
+/* == write == */
+.write-layout{display:grid;gap:var(--s5);padding:var(--s4) var(--s4) calc(var(--s8) + 40px)}
+@media (min-width:900px){.write-layout{grid-template-columns:360px minmax(0,1fr);align-items:start}.write-side{position:sticky;top:calc(var(--banner-h) + 76px);max-height:calc(100dvh - var(--banner-h) - 92px);overflow:auto;padding:4px}}
+.write-side h1{font-size:1.9rem}
+.progress{height:6px;margin:var(--s2) 0 var(--s1);overflow:hidden;border-radius:var(--r-pill);background:var(--paper-2)}
+.progress > span{display:block;height:100%;background:var(--pine);border-radius:inherit}
+.next-due{margin-top:var(--s3);padding:var(--s3) var(--s4);border-left:4px solid var(--gold);border-radius:var(--r-sm);background:var(--card);font-size:.92rem}
+.next-due--late{border-left-color:var(--red)}
+.wlist{list-style:none;margin:var(--s4) 0 0;padding:0;display:grid;gap:var(--s2)}
+.wrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:var(--s3);width:100%;min-height:64px;padding:var(--s2) var(--s3);border:0;border-radius:var(--r-md);background:var(--card);box-shadow:var(--shadow-paper);text-align:left;cursor:pointer}
+.wrow[aria-current="true"]{box-shadow:inset 0 0 0 2px var(--red),var(--shadow-paper)}
+.wrow__tile{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--r-sm);background:var(--paper-2);font-family:var(--font-display);font-weight:600;font-size:1.1rem}
+.wrow[data-kind="sunday"] .wrow__tile{box-shadow:inset 0 0 0 2px var(--gold)}
+.wrow[data-kind="finale"] .wrow__tile{background:#1F4D3A;color:#fff}
+.wrow[data-status="opened"] .wrow__tile{background:#1F4D3A;color:#F5C66B}
+.wrow__date{font-weight:800}
+.wrow__meta{font-size:.82rem;color:var(--ink-2)}
+.chip{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;font-size:.66rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;vertical-align:2px}
+.chip--sunday{color:var(--gold-ink);box-shadow:inset 0 0 0 1px var(--gold)}
+.chip--finale{color:var(--red-deep);box-shadow:inset 0 0 0 1px var(--red)}
+.pill{display:inline-block;padding:2px 10px;border-radius:var(--r-pill);font-size:.75rem;font-weight:800;white-space:nowrap}
+.pill--empty{background:var(--paper-2);color:var(--ink-2)}
+.pill--written{background:color-mix(in srgb,var(--pine) 16%,transparent);color:var(--pine)}
+.pill--opened{background:var(--ink);color:var(--paper)}
+.urgent{display:block;font-size:.75rem;font-weight:800;color:var(--red-deep)}
+.urgent--soon{color:var(--gold-ink)}
+.wrow__status{text-align:right}
+.editor{min-height:320px;padding:var(--s5) var(--s5) 0;background:var(--card);border-radius:var(--r-lg);box-shadow:var(--shadow-paper)}
+.editor__empty{display:grid;place-items:center;min-height:300px;text-align:center;color:var(--ink-2)}
+.editor__empty svg{width:64px;height:72px;margin:0 auto var(--s3)}
+@media (max-width:899px){
+  .editor{position:fixed;inset:0;z-index:40;overflow:auto;border-radius:0;padding:calc(var(--banner-h) + var(--s3)) var(--s4) 0;transform:translateY(100%);visibility:hidden;transition:transform var(--t-med) var(--ease-out),visibility 0s linear var(--t-med)}
+  .editor.is-open{transform:none;visibility:visible;transition:transform var(--t-med) var(--ease-out)}
+  .editor__empty{display:none}
+}
+@media (min-width:900px){.editor__back{display:none}}
+.editor__head{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
+.editor__head h2{font-size:1.45rem}
+.unlock-line{margin-bottom:var(--s5);font-size:.9rem;color:var(--ink-2)}
+.unlock-line b{color:var(--ink)}
+.field{display:grid;gap:var(--s1);margin-bottom:var(--s5);border:0;padding:0;min-width:0}
+.field > label,.field > legend,.field .label{padding:0;font-weight:800;font-size:.95rem}
+.input--note{min-height:12rem;font-family:var(--font-display);font-size:1.1rem;line-height:1.6}
+.seg{display:flex;flex-wrap:wrap;gap:var(--s1);width:fit-content;padding:4px;border-radius:var(--r-pill);background:var(--paper-2)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:flex;align-items:center;min-height:40px;padding:var(--s1) var(--s4);border-radius:var(--r-pill);font-weight:800;cursor:pointer}
+.seg input:checked + label{background:var(--card);color:var(--red-deep);box-shadow:var(--shadow-paper)}
+.seg input:focus-visible + label{outline:3px solid var(--gold-ink)}
+.panel{margin-top:var(--s3)}
+.seed-preview{padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--paper-2)}
+.seed-preview h3{font-size:1.05rem;margin:var(--s1) 0}
+.seed-preview p{font-size:.92rem}
+.photo-pick{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.photo-pick .polaroid{margin:0;max-width:160px}
+.idea-row{display:flex;justify-content:flex-end;margin-top:var(--s1)}
+.actionbar{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin:var(--s4) calc(var(--s5) * -1) 0;padding:var(--s3) var(--s5) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);border-radius:0 0 var(--r-lg) var(--r-lg)}
+@media (max-width:899px){.actionbar{margin:var(--s4) calc(var(--s4) * -1) 0;padding-left:var(--s4);padding-right:var(--s4);border-radius:0}}
+.save-status{flex:1 1 140px;font-size:.85rem;color:var(--ink-2)}
+.frozen-banner{display:flex;align-items:flex-start;gap:var(--s2);margin-bottom:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--paper-2);font-weight:700}
+.ro-block{margin-bottom:var(--s4)}
+.ro{padding:var(--s4);border-radius:var(--r-md);background:var(--paper-2);font-family:var(--font-display);font-size:1.05rem;white-space:pre-wrap}
+
+/* == auth == */
+.auth-wrap{display:grid;place-items:center;min-height:calc(100dvh - var(--banner-h));padding:var(--s5) var(--s4)}
+.auth{width:100%;max-width:420px;padding:var(--s6) var(--s5);text-align:center}
+.auth__heart{display:block;width:84px;height:94px;margin:0 auto var(--s3)}
+.auth h1{font-size:2rem}
+.auth__lead{margin-top:var(--s2);color:var(--ink-2)}
+.auth form{margin-top:var(--s5);text-align:left}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s2);margin:var(--s2) 0 var(--s5);border:0;padding:0}
+.choice legend{font-weight:800;margin-bottom:var(--s2);padding:0}
+.choice input{position:absolute;opacity:0}
+.choice label{display:grid;gap:2px;padding:var(--s4) var(--s3);border-radius:var(--r-md);background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);text-align:center;font-weight:800;cursor:pointer}
+.choice label small{font-weight:600;color:var(--ink-2)}
+.choice input:checked + label{background:var(--card);box-shadow:inset 0 0 0 2.5px var(--red)}
+.choice input:focus-visible + label{outline:3px solid var(--gold-ink);outline-offset:2px}
+.pw{position:relative}
+.pw .input{padding-right:72px}
+.pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 var(--s3);border:0;border-radius:var(--r-pill);background:var(--paper-2);font-size:.85rem;font-weight:800;cursor:pointer}
+.err{min-height:1.3em;margin-top:var(--s1);font-size:.9rem;font-weight:700;color:var(--red-deep)}
+.auth .btn--primary{width:100%;margin-top:var(--s3)}
+.auth__foot{margin-top:var(--s4);font-size:.85rem;color:var(--ink-2);text-align:center}
+.greeting{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:var(--paper);font-family:var(--font-display);font-size:2.2rem;animation:fade-in .3s ease both}
+
+/* == toast / banner == */
+#test-banner{position:fixed;top:0;left:0;right:0;z-index:50;height:36px;display:flex;align-items:center;justify-content:center;padding:0 var(--s3);background:repeating-linear-gradient(-45deg,#B3261E 0 14px,#8F1D17 14px 28px);color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.toast{position:fixed;left:50%;bottom:calc(var(--s5) + env(safe-area-inset-bottom));z-index:60;max-width:min(92vw,480px);padding:var(--s3) var(--s5);border-radius:var(--r-lg);background:var(--ink);color:var(--paper);font-weight:700;font-size:.95rem;text-align:center;box-shadow:var(--shadow-lift);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity var(--t-med),transform var(--t-med) var(--ease-out)}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+.toast .gloss{color:var(--paper)}
+
+/* == motion / reduced == */
+[data-motion="reduce"] .flame,
+[data-motion="reduce"] .door[data-state="ready"] .door__panel,
+[data-motion="reduce"] .stage__knob,
+[data-motion="reduce"] .halo--together,
+[data-motion="reduce"] .door[data-together],
+[data-motion="reduce"] .skeleton,
+[data-motion="reduce"] .is-shaking,
+[data-motion="reduce"] .is-pop,
+[data-motion="reduce"] .letter.rise,
+[data-motion="reduce"] .sheet[open]{animation:none}
+[data-motion="reduce"] .door[data-state="ready"] .door__panel{box-shadow:0 0 0 4px rgba(200,16,46,.25),var(--shadow-paper)}
+[data-motion="reduce"] .door__panel,[data-motion="reduce"] .stage__door,[data-motion="reduce"] .editor{transition:none}
+[data-motion="reduce"] .is-lighting .flame{animation:none}
+[data-motion="reduce"] .snow{display:none}
+
+/* == prototype controls (delete in real build) == */
+.proto{position:fixed;right:12px;bottom:12px;z-index:9999;width:min(350px,calc(100vw - 24px));max-height:72vh;overflow:auto;border-radius:10px;background:#1F2328;color:#E8E8E8;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.proto summary{padding:9px 12px;cursor:pointer;font-weight:700;list-style:none}
+.proto summary::-webkit-details-marker{display:none}
+.proto__body{display:grid;gap:9px;padding:0 12px 12px}
+.proto .row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.proto .row > span{min-width:58px;color:#9DA7B3}
+.proto button,.proto select{padding:4px 8px;border:1px solid #444C56;border-radius:6px;background:#2D333B;color:#E8E8E8;font:inherit;cursor:pointer}
+.proto button[aria-pressed="true"]{background:#E8E8E8;color:#1F2328}
+.proto input[type=range]{width:100%;accent-color:#F5C66B}
+.proto output{display:block;color:#F5C66B}
+.proto__note{color:#9DA7B3}
+</style>
+</head>
+<body>
+
+<!-- == motifs: SVG sprite == -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#E8590C"/><stop offset=".5" stop-color="#F5A524"/><stop offset="1" stop-color="#FFE7A0"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-heart" viewBox="-46 -62 92 102">
+    <line x1="0" y1="-36" x2="0" y2="-61" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    <g transform="rotate(45)">
+      <path d="M-25 -25 A25 25 0 0 1 25 -25 Z" fill="#C8102E"/>
+      <path d="M-25 25 A25 25 0 0 1 -25 -25 Z" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+      <rect x="-25" y="-25" width="50" height="50" fill="#FFFFFF" stroke="#C8102E" stroke-width="2"/>
+      <rect x="-25" y="-25" width="16.67" height="16.67" fill="#C8102E"/>
+      <rect x="8.33" y="-25" width="16.67" height="16.67" fill="#C8102E"/>
+      <rect x="-8.33" y="-8.33" width="16.67" height="16.67" fill="#C8102E"/>
+      <rect x="-25" y="8.33" width="16.67" height="16.67" fill="#C8102E"/>
+      <rect x="8.33" y="8.33" width="16.67" height="16.67" fill="#C8102E"/>
+    </g>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.21a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-bow" viewBox="0 0 24 24"><path fill="#F5C66B" d="M12 12C7 4 2 7 4.5 12.5 6.4 16 9.8 14 12 12zM12 12c5-8 10-5 7.5.5C17.6 16 14.2 14 12 12z"/><path d="M12 12l-4 9M12 12l4 9" stroke="#F5C66B" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="#C9962B"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.3l7.1-.7z"/></symbol>
+</svg>
+
+<div id="test-banner" role="status" hidden></div>
+
+<main id="app">
+  <!-- == auth screen (index.html overlay) == -->
+  <section id="screen-auth" hidden>
+    <div class="auth-wrap">
+      <div class="auth card" id="auth-box" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- == calendar screen (index.html) == -->
+  <section id="screen-calendar" hidden>
+    <header class="topbar">
+      <div class="wrap topbar__in">
+        <button class="brand" type="button" data-go="calendar"><svg class="icon-heart" aria-hidden="true"><use href="#i-heart"/></svg>Vores Julekalender</button>
+        <nav class="topbar__nav">
+          <button class="btn btn--ghost" type="button" data-go="write" id="nav-write"></button>
+          <details class="menu">
+            <summary class="icon-btn" aria-label="Menu">≡</summary>
+            <div class="menu__pop">
+              <button type="button" data-menu="gloss">Vis engelsk <span class="gloss">Show English</span><span data-menu-state="gloss"></span></button>
+              <button type="button" data-menu="theme">Aftentema <span data-menu-state="theme"></span></button>
+              <button type="button" data-menu="signout">Log ud <span class="gloss">Sign out</span></button>
+            </div>
+          </details>
+        </nav>
+      </div>
+    </header>
+    <div class="wrap">
+      <div id="clocks" class="clocks" aria-label="Klokken hos jer begge"></div>
+      <div class="cal-layout">
+        <div class="cal-side">
+          <h1 class="greet" id="greet"></h1>
+          <section id="hero" class="hero card" aria-live="polite"></section>
+        </div>
+        <section class="cal-doors" aria-label="Låger">
+          <ol id="grid" class="grid"></ol>
+        </section>
+        <section id="krans" class="krans" aria-label="Adventskrans"></section>
+      </div>
+    </div>
+  </section>
+
+  <!-- == write screen (write.html) == -->
+  <section id="screen-write" hidden>
+    <header class="topbar">
+      <div class="wrap topbar__in">
+        <button class="brand" type="button" data-go="calendar"><svg class="icon-heart" aria-hidden="true"><use href="#i-heart"/></svg>Vores Julekalender</button>
+        <nav class="topbar__nav"><button class="btn btn--ghost" type="button" data-go="calendar">← Kalender<span class="gloss">Calendar</span></button></nav>
+      </div>
+    </header>
+    <div class="wrap write-layout">
+      <aside class="write-side">
+        <h1 id="write-title"></h1>
+        <div id="write-summary"></div>
+        <ol id="write-list" class="wlist"></ol>
+      </aside>
+      <section id="editor" class="editor" aria-live="polite"></section>
+    </div>
+  </section>
+</main>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+  <div class="sheet__bar">
+    <p id="sheet-title" class="micro"></p>
+    <button class="icon-btn" type="button" data-act="close-sheet" aria-label="Luk">✕</button>
+  </div>
+  <div id="sheet-body" class="sheet__body"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- == prototype controls (delete in real build) == -->
+<details class="proto" id="proto">
+  <summary>⚙ Prototype-kontrol</summary>
+  <div class="proto__body">
+    <div class="row"><span>Skærm</span><button data-p-screen="claim">Opret</button><button data-p-screen="signin">Log ind</button><button data-p-screen="calendar">Kalender</button><button data-p-screen="write">Skriv</button></div>
+    <div class="row"><span>Jeg er</span><button data-p-who="her">Hende · KBH</button><button data-p-who="him">Ham · DSM</button></div>
+    <label>Simuleret tid <output id="p-time"></output><input type="range" id="p-range" step="3600000"></label>
+    <div class="row"><button data-p-jump="2026-11-28T16:00:00Z">Før start</button><button data-p-jump="2026-11-29T09:00:00Z">29/11</button><button data-p-jump="2026-12-03T07:30:00Z">3/12</button><button data-p-jump="2026-12-06T16:00:00Z">2. søndag</button><button data-p-jump="2026-12-09T20:00:00Z">9/12</button><button data-p-jump="2026-12-24T18:00:00Z">Juleaften</button><button data-p-jump="2026-12-26T12:00:00Z">Efter jul</button></div>
+    <div class="row"><button data-p-toggle="test">Testur</button><button data-p-toggle="gloss">Engelsk</button><button data-p-toggle="motion">Mindre bevægelse</button><button data-p-toggle="offline">Offline</button></div>
+    <div class="row"><span>Tema</span><select id="p-theme"><option value="">Auto</option><option value="light">Dag</option><option value="dark">Aften</option></select></div>
+    <div class="row"><button id="p-gallery">Vis alle tilstande</button><button id="p-reset">Nulstil data</button></div>
+    <p class="proto__note">Alt indhold er eksempeltekst. Login: enhver adgangskode på 12+ tegn. Ingen netværkskald.</p>
+  </div>
+</details>
+
+<script>
+(() => {
+'use strict';
+/* =====================================================================
+   Vores Julekalender — prototype script
+   Sections map to assets/js/*.js (docs/ui-ux-design.md §12).
+   "mock api" and "prototype controls" are deleted in the real build;
+   everything else talks to `api` with the contract's JSON shapes.
+   ===================================================================== */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const g = en => `<span class="gloss" lang="en">${esc(en)}</span>`;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const partnerOf = w => (w === 'him' ? 'her' : 'him');
+const isReduced = () => document.documentElement.dataset.motion === 'reduce';
+
+/* == format.js == */
+const DA = 'da-DK';
+const PRON = {
+  her: { subj: 'hun', Subj: 'Hun', obj: 'hende', poss: 'hendes', Poss: 'Hendes' },
+  him: { subj: 'han', Subj: 'Han', obj: 'ham', poss: 'hans', Poss: 'Hans' },
+};
+const _dtf = new Map();
+function dtf(tz, opts, loc = DA) {
+  const k = loc + tz + JSON.stringify(opts);
+  if (!_dtf.has(k)) _dtf.set(k, new Intl.DateTimeFormat(loc, { timeZone: tz, ...opts }));
+  return _dtf.get(k);
+}
+const fmtTime = (ms, tz) => dtf(tz, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms);
+const fmtShort = (ms, tz) => dtf(tz, { weekday: 'short', day: 'numeric', month: 'short' }).format(ms);
+const fmtWeekday = (ms, tz) => dtf(tz, { weekday: 'long' }).format(ms);
+const ymdIn = (ms, tz) => dtf(tz, { year: 'numeric', month: '2-digit', day: '2-digit' }, 'en-CA').format(ms);
+const hmIn = (ms, tz) => { const [h, m] = dtf(tz, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'en-GB').format(ms).split(':').map(Number); return h + m / 60; };
+function dateLong(ymd) { // "torsdag d. 3. december"
+  const ms = Date.parse(ymd + 'T12:00:00Z');
+  return `${dtf('UTC', { weekday: 'long' }).format(ms)} d. ${new Date(ms).getUTCDate()}. ${dtf('UTC', { month: 'long' }).format(ms)}`;
+}
+function dayMonth(ymd) { const ms = Date.parse(ymd + 'T12:00:00Z'); return `${new Date(ms).getUTCDate()}. ${dtf('UTC', { month: 'long' }).format(ms)}`; }
+function rel(ms) {
+  if (ms <= 0) return 'nu';
+  const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (d > 0) return `${d} d ${h} t`;
+  if (h > 0) return `${h} t ${m} m`;
+  if (m > 0) return `${m} m ${sec} s`;
+  return `${sec} s`;
+}
+function distanceKm(a, b) {
+  const R = 6371, r = x => (x * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const ordEn = n => ['', '1st', '2nd', '3rd', '4th'][n] || n;
+function hello(ms, tz) { const h = hmIn(ms, tz); return h >= 5 && h < 10 ? 'God morgen' : h >= 10 && h < 17 ? 'God eftermiddag' : h >= 17 && h < 23 ? 'God aften' : 'Godnat'; }
+const HELLO_EN = { 'God morgen': 'Good morning', 'God eftermiddag': 'Good afternoon', 'God aften': 'Good evening', 'Godnat': 'Good night' };
+
+/* == photo.js (real M1 code) == */
+async function resizeToJpeg(file, maxSide = 1600, quality = 0.82) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { throw Object.assign(new Error('decode_failed'), { code: 'decode_failed' }); }
+  const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  const blob = await new Promise((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(Object.assign(new Error('decode_failed'), { code: 'decode_failed' }))), 'image/jpeg', quality));
+  const uuid = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = (Math.random() * 16) | 0; return (c === 'x' ? r : (r & 3) | 8).toString(16); });
+  return { blob, path: `${uuid}.jpg`, width: w, height: h }; // EXIF/GPS stripped by re-encode
+}
+// Real build: supabase.storage.from('jul-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false })
+const PHOTO_URLS = {}; // mock only
+const photoUrl = path => PHOTO_URLS[path] || null; // real: `${SUPABASE_URL}/storage/v1/object/public/jul-photos/${path}`
+
+/* == mock api (prototype only — replaced by api.js rpc() with identical shapes) == */
+const PEOPLE = {
+  him: { id: 'him', name: 'Sam', tz: 'America/Chicago', city: 'Des Moines', lat: 41.5868, lon: -93.6250 },
+  her: { id: 'her', name: 'Freja', tz: 'Europe/Copenhagen', city: 'København', lat: 55.6761, lon: 12.5683 },
+};
+const KM = new Intl.NumberFormat(DA).format(Math.round(distanceKm(PEOPLE.him, PEOPLE.her)));
+const OFFSET_H = { him: -6, her: 1 }; // Nov–Dec only; the server computes unlocks_at for real
+const EXTRA_ROT = { tradition: [1, 3, 7, 9, 12, 15, 18, 21], memory: [2, 4, 8, 10, 14, 16, 19, 22], task: [5, 11, 17, 23] };
+const defaultExtra = n => Object.keys(EXTRA_ROT).find(k => EXTRA_ROT[k].includes(n)) || 'none';
+const DAYS = Array.from({ length: 25 }, (_, n) => ({
+  door_no: n,
+  unlock_date: n === 0 ? '2026-11-29' : `2026-12-${String(n).padStart(2, '0')}`,
+  kind: n === 24 ? 'finale' : [0, 6, 13, 20].includes(n) ? 'sunday' : 'daily',
+  advent_sunday: { 0: 1, 6: 2, 13: 3, 20: 4 }[n] ?? null,
+  default_extra: defaultExtra(n),
+}));
+function unlocksAt(who, n) { const [y, m, d] = DAYS[n].unlock_date.split('-').map(Number); return Date.UTC(y, m - 1, d) - OFFSET_H[who] * 3600e3; }
+
+// Seeds: docs/ui-ux-design.md §9 — [title, body, word, translation, pronunciation]
+const SEEDS = {
+  him: [
+    ['Adventskransen', 'Four candles on a wreath of greenery. One more is lit each Advent Sunday, so by the fourth Sunday all four burn together.', 'adventskrans', 'advent wreath', 'ad-VENTS-krans'],
+    ['Tv-julekalenderen', 'Every December, Danish TV airs a Christmas series in 24 episodes, one a day until Christmas Eve. Whole families watch it together.', 'julekalender', 'Christmas calendar', 'YOO-leh-ka-len-ner'],
+    ['Kalenderlyset', 'A tall candle marked 1–24. You burn it down one number a day, and it’s very easy to forget and burn three days at once.', 'kalenderlys', 'calendar candle', 'ka-LEN-ner-lüs'],
+    ['Pakkekalenderen', 'Twenty-four tiny wrapped presents, one for each morning. Usually small things: socks, sweets, a pencil, a note.', 'pakke', 'package, present', 'PAK-keh'],
+    ['Nisserne', 'Small Christmas elves in red caps who live in attics and barns. Leave them a bowl of rice porridge with butter, or expect mischief.', 'nisse', 'Christmas elf', 'NIS-seh'],
+    ['Nissedøren', 'In many homes a tiny door appears on a wall in December. Overnight, the nisser behind it leave little pranks and treats.', 'nissedør', 'elf door', 'NIS-seh-dur'],
+    ['Gløgg', 'Hot spiced red wine with raisins and chopped almonds, so you finish the cup with a spoon.', 'gløgg', 'mulled wine', 'glurg (round your lips)'],
+    ['Æbleskiver', 'Round, fluffy pancake balls made in a special pan and dipped in jam and powdered sugar. Despite the name, there’s usually no apple.', 'æbleskiver', '“apple slices”', 'EH-bleh-skee-ver'],
+    ['Julefrokosten', 'The Christmas lunch with colleagues or friends: herring, rye bread, warm dishes, snaps and songs. It can last all afternoon and well into the night.', 'julefrokost', 'Christmas lunch', 'YOO-leh-froh-kost'],
+    ['Skål!', 'Danes toast with eye contact: look the person in the eyes, say skål, drink, and look at them again before you put the glass down.', 'skål', 'cheers', 'skawl'],
+    ['Julehjerter', 'Woven paper hearts in red and white, hung on the tree. The oldest one known was made by Hans Christian Andersen.', 'julehjerte', 'Christmas heart', 'YOO-leh-yair-deh'],
+    ['Kravlenisser', 'Paper elves you cut out and place so they look like they’re crawling over shelves, lamps and picture frames.', 'kravlenisse', 'crawling elf', 'KROW-leh-nis-seh'],
+    ['Pebernødder', 'Tiny spiced cookies baked by the hundreds. Children fill their pockets, and a few always end up under the sofa.', 'pebernødder', '“pepper nuts”', 'PEH-wer-nuh-ther'],
+    ['Lucia', 'On 13 December, children in white gowns walk in a candlelit procession singing the Lucia song. It came from Sweden and has been loved in Denmark since the 1940s.', 'Luciaoptog', 'Lucia procession', 'loo-SEE-ah-op-toh'],
+    ['Juletræet', 'A real tree, often bought close to Christmas and decorated with woven hearts, small Danish flags and sometimes real candles.', 'juletræ', 'Christmas tree', 'YOO-leh-treh'],
+    ['Flag på træet', 'Strings of little Danish flags go on the tree. Dannebrog is said to be the oldest national flag still in use.', 'Dannebrog', 'the Danish flag', 'DAN-neh-broh'],
+    ['Klejner', 'Twisted knots of dough fried in fat and flavoured with cardamom and lemon. A classic of Danish Christmas baking.', 'klejner', 'fried Christmas knots', 'KLY-ner'],
+    ['Brunkager', 'Very thin, crisp spiced cookies with an almond on top. The dough is often made weeks ahead.', 'brunkager', '“brown cakes”', 'BROON-kah-yer'],
+    ['Hygge', 'The cozy, candlelit, unhurried feeling of being together. December is when everything gets most hyggeligt.', 'hygge', 'coziness', 'HOO-geh'],
+    ['J-dag', 'On the first Friday of November, Tuborg’s Christmas beer is released, and many Danes treat that evening as the unofficial start of Christmas.', 'julebryg', 'Christmas brew', 'YOO-leh-brü'],
+    ['Levende lys', 'Danes burn more candles than almost anyone. In December, real candles are lit on nearly every table and windowsill.', 'levende lys', 'real candles (“living lights”)', 'LEH-veh-neh lüs'],
+    ['Vintersolhverv', 'The shortest day. In Copenhagen the sun is up for only about seven hours. From tomorrow the light starts coming back.', 'vintersolhverv', 'winter solstice', 'VIN-ter-sohl-verv'],
+    ['Julemærket', 'The Christmas seal was invented in Denmark in 1904 by a postal clerk. Sales still raise money for children.', 'julemærke', 'Christmas seal', 'YOO-leh-mair-keh'],
+    ['Lillejuleaften', '“Little Christmas Eve”: the tree gets its last decorations, and many families eat rice porridge together.', 'lillejuleaften', 'Little Christmas Eve', 'LIL-leh-YOO-leh-af-ten'],
+    ['Juleaften', 'The big night is the 24th: duck or roast pork with crackling, caramelised potatoes and red cabbage; risalamande with one hidden whole almond; dancing hand in hand around the tree; then presents.', 'Glædelig jul', 'Merry Christmas', 'GLEH-the-lee yool'],
+  ],
+  her: [
+    ['The season starts after Thanksgiving', 'Back home, Christmas season officially begins the day after Thanksgiving, which was Thursday 26 November this year. That weekend the lights and trees go up.', 'the holidays', 'højtiderne (fra Thanksgiving til nytår)', null],
+    ['Lights on every house', 'Americans cover houses, trees and lawns in lights. Driving slowly through neighbourhoods to look at them counts as a real night out.', 'string lights', 'lyskæder', null],
+    ['Elf on the Shelf', 'A small elf watches the kids by day and flies to the North Pole each night to report to Santa, landing somewhere new each morning. Basically America’s cousin of your nissedør.', 'North Pole', 'Nordpolen', null],
+    ['Ugly sweater parties', 'Everyone wears the loudest, tackiest Christmas sweater they can find. Blinking lights and bells win extra points.', 'ugly sweater', 'grim julesweater', null],
+    ['Cookie exchange', 'Everyone bakes a big batch of one kind of cookie, then you swap, and everyone goes home with a dozen different kinds.', 'a dozen', 'et dusin (12)', null],
+    ['Gingerbread houses', 'Little houses built from gingerbread, glued together with icing and covered in candy. Most of the candy gets eaten during construction.', 'gingerbread house', 'peberkagehus', null],
+    ['Christmas movie season', 'Home Alone, Elf, It’s a Wonderful Life: December evenings are for watching the same favourites every single year.', 'binge-watch', 'se det hele i én køre', null],
+    ['Candy canes', 'Red-and-white striped peppermint sticks bent into a hook, so they hang on the tree.', 'candy cane', 'stribet pebermyntestok', null],
+    ['Eggnog', 'A thick, sweet, cold drink of milk, cream, eggs and nutmeg, sometimes spiked with bourbon or rum. People either love it or really don’t.', 'eggnog', 'æggepunch', null],
+    ['Christmas cards', 'Families mail cards with a photo of everyone, and the ones you receive get taped around a doorway or onto the fridge.', 'season’s greetings', 'julehilsner', null],
+    ['Puppy chow', 'A very Midwest snack: cereal tossed in melted chocolate and peanut butter, then shaken in a bag of powdered sugar. Despite the name, it’s for people.', 'puppy chow', '“hundefoder” (men det er slik)', null],
+    ['Snow day', 'When enough snow falls, schools close for the day. Kids check the news at 6 a.m. hoping their school is on the list.', 'snow day', 'snefri', null],
+    ['Wind chill', 'Iowa weather reports give two temperatures: the real one, and what it “feels like” with the wind. In winter the second one can be brutal.', 'wind chill', '“føles som”-temperatur', null],
+    ['White elephant', 'A gift-swap game where on your turn you can steal someone else’s present. The silliest gift is usually the most fought over.', 'white elephant', 'gavebytte med “tyveri”', null],
+    ['A little Denmark in Iowa', 'About an hour and a half west of Des Moines is Elk Horn, a Danish-American town with a real windmill brought over from Denmark and a museum of Danish America.', 'Danish-American', 'dansk-amerikaner', null],
+    ['Mistletoe', 'A sprig hung over a doorway. If two people meet beneath it, they’re supposed to kiss.', 'mistletoe', 'mistelten', null],
+    ['Caroling', 'Groups walk from house to house singing Christmas songs at the door, and are sometimes rewarded with hot cocoa.', 'caroling', 'at synge julesange fra dør til dør', null],
+    ['Christmas radio', 'From early November, some radio stations play nothing but Christmas music until the 25th.', 'jingle', 'lille melodi; at klingre', null],
+    ['The Grinch', 'A Dr. Seuss character who tries to steal Christmas. Calling someone a Grinch means they’re being a Christmas grump.', 'Grinch', 'julesur person', null],
+    ['Yule', 'The old English word “Yule” comes from the same Old Norse root as your “jul”. Our word is the same as yours, just older.', 'yuletide', 'juletid', null],
+    ['Stockings', 'Stockings hang by the fireplace and get filled overnight with small gifts, candy and an orange in the toe.', 'stocking stuffer', 'lille gave til julestrømpen', null],
+    ['Light from the west', 'On the shortest day, Des Moines gets about nine hours of daylight, roughly two more than Copenhagen. I’m sending you some of mine.', 'solstice', 'solhverv', null],
+    ['Candlelight service', 'On Christmas Eve, many churches end the service with everyone holding a small candle, singing “Silent Night” in the dark.', 'Silent Night', 'Glade jul (den danske udgave)', null],
+    ['Milk and cookies', 'On Christmas Eve, kids leave cookies and milk for Santa and carrots for the reindeer. In the morning only crumbs are left.', 'sleigh', 'kane', null],
+    ['Christmas morning', 'In America the big moment is the morning of the 25th: pajamas, stockings, presents, cinnamon rolls. Tonight we do it your way; tomorrow morning, mine.', 'Merry Christmas', 'Glædelig jul', null],
+  ],
+};
+const seedOf = (rec, n) => { const s = SEEDS[rec][n]; return s && { tradition_title: s[0], tradition_body: s[1], word: s[2], word_translation: s[3], word_pronunciation: s[4] }; };
+
+// write.js idea lists (docs §9.4)
+const TASK_IDEAS = ['Send me a photo of the view from your window right now.', 'Light a candle tonight and send me a picture of it.', 'Make a hot drink at the same time as me, then call.', 'Tell me the first place you’d take me if I were there today.', 'Take a photo of something red today.', 'Learn one word in my language and use it in a text.', 'Wear something Christmassy on our next call.', 'Draw a tiny nisse and send it to me.', 'Tell me your favourite Christmas memory from when you were little.', 'Go for a short walk and send me the coldest-looking photo.', 'Write down three things you love about this December.', 'Bake one cookie from my Christmas this week.'];
+const DATE_IDEAS = ['Same Christmas film, same time. I’ll count us down on FaceTime.', 'Æbleskiver (or pancakes) together on a video call.', 'Gløgg and cocoa call: same drink, two kitchens.', 'Walk our cities’ Christmas lights while we call.', 'Wrap presents together on video, no peeking.', 'One recipe, two kitchens: cook it and eat together on a call.', 'Gingerbread house build-off, judged live.', 'Cut julehjerter together. I’ll send you the template.'];
+
+const SAMPLE_NOTES = [
+  'Happy first Sunday of Advent.\n\nIt’s 7,172 km, but tonight we start counting down together. One door at a time until I can say it in person.',
+  'Good morning, you. Today’s door is small, but it comes with a very big hug from across the ocean.',
+  'Your mornings start seven hours before mine, so you’re always first into the new day. Save me a spot.',
+  'Short one today: I miss you, I’m proud of you, and I’m counting.',
+  'I tried to say today’s word out loud. The neighbours probably think I’m summoning something.',
+  'Look out the window for a second. Somewhere far to the west, I’m looking at the same sky, just a little later.',
+  'This one is simple: thank you for making December feel like ours, even from here.',
+  'If you’re reading this with coffee: good. If it’s with gløgg: even better.',
+  'I keep a list of things I want to show you. Today I added three more.',
+];
+const SAMPLE_GIFTS = { 0: 'Check your mailbox. Something with a foreign postmark should be there 📬', 6: 'Look under the cushion on your favourite chair.', 13: 'The pocket of your winter coat.', 20: 'Kitchen drawer, left side.', 24: 'Open the big one last. Promise?' };
+
+let store;
+function buildStore() {
+  const mk = rec => DAYS.map(d => ({ recipient_id: rec, door_no: d.door_no, writer_id: partnerOf(rec), note: null, extra_kind: null, memory_caption: null, photo_path: null, photo_mock: null, task: null, gift_hint: null, date_idea: null, opened_at: null, replies: [] }));
+  const s = { her: mk('her'), him: mk('him') };
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 20, 24].forEach((n, i) => (s.her[n].note = SAMPLE_NOTES[i % SAMPLE_NOTES.length]));
+  [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 20, 24].forEach((n, i) => (s.him[n].note = SAMPLE_NOTES[(i + 3) % SAMPLE_NOTES.length]));
+  for (const rec of ['her', 'him']) {
+    for (const n of [0, 6, 13, 20, 24]) if (s[rec][n].note) { s[rec][n].gift_hint = SAMPLE_GIFTS[n]; s[rec][n].date_idea = DATE_IDEAS[n % DATE_IDEAS.length]; }
+  }
+  Object.assign(s.her[2], { memory_caption: 'That first video call that lasted until 4 a.m. your time.', photo_mock: 'a' });
+  Object.assign(s.her[4], { memory_caption: 'The bench by the harbour.', photo_mock: 'b' });
+  Object.assign(s.her[8], { memory_caption: 'Arrivals hall. Best five seconds of the year.', photo_mock: 'c' });
+  Object.assign(s.him[2], { memory_caption: 'You, explaining hygge with your whole hands.', photo_mock: 'c' });
+  Object.assign(s.him[4], { memory_caption: 'Our first snowman (RIP).', photo_mock: 'a' });
+  s.her[5].task = TASK_IDEAS[1]; s.her[11].task = TASK_IDEAS[4]; s.him[11].task = TASK_IDEAS[7];
+  s.her[1].replies = [{ id: 1, kind: 'heart', body: null, photo_path: null, created_at: '2026-12-01T08:00:00Z' }];
+  s.her[2].replies = [{ id: 2, kind: 'text', body: 'Haha, I remember this. You were SO tired the next day.', photo_path: null, created_at: '2026-12-02T07:00:00Z' }, { id: 3, kind: 'heart', body: null, photo_path: null, created_at: '2026-12-02T07:01:00Z' }];
+  s.him[1].replies = [{ id: 4, kind: 'heart', body: null, photo_path: null, created_at: '2026-12-01T14:00:00Z' }];
+  return s;
+}
+// Opening rules that make the time slider feel alive:
+const MISSED = [3];          // viewer "forgot" door 3, so it stays ready
+const PARTNER_SKIPS = [13];  // partner hasn't opened door 13, to show "waiting"
+function openedAt(rec, n) {
+  const d = store[rec][n];
+  if (d.opened_at) return d.opened_at;
+  if (!d.note) return null;
+  const viewer = rec === STATE.who;
+  const age = simNow() - unlocksAt(rec, n);
+  if (viewer && !MISSED.includes(n) && age > 20 * 3600e3) return unlocksAt(rec, n) + 8 * 3600e3;
+  if (!viewer && !PARTNER_SKIPS.includes(n) && age > 3 * 3600e3) return unlocksAt(rec, n) + 2.2 * 3600e3;
+  return null;
+}
+const iso = ms => (ms == null ? null : new Date(ms).toISOString());
+function doorContent(rec, n) {
+  const d = store[rec][n];
+  const de = DAYS[n].default_extra;
+  return { door_no: n, note: d.note, extra_kind: d.extra_kind ?? (de === 'none' ? null : de), memory_caption: d.memory_caption, photo_path: d.photo_path, photo_mock: d.photo_mock, task: d.task, gift_hint: d.gift_hint, date_idea: d.date_idea, opened_at: iso(openedAt(rec, n)), seed: seedOf(rec, n), replies: d.replies.slice() };
+}
+const fail = code => { throw Object.assign(new Error(code), { code }); };
+async function mockCall() { await wait(160 + Math.random() * 160); if (STATE.offline) fail('network'); }
+const api = {
+  async jul_status() { await mockCall(); return { him: !STATE.claimed.him, her: !STATE.claimed.her }; },
+  async jul_claim(who, pass) {
+    await mockCall();
+    if (!['him', 'her'].includes(who)) fail('bad_identity');
+    if ((pass || '').length < 12) fail('weak_passphrase');
+    if (STATE.claimed[who]) fail('already_claimed');
+    STATE.claimed[who] = true; STATE.who = who; return 'mock-token';
+  },
+  async jul_sign_in(pass) { await mockCall(); if ((pass || '').length < 12) fail('bad_passphrase'); return 'mock-token'; },
+  async jul_sign_out() { await mockCall(); },
+  async jul_me() {
+    await mockCall();
+    const strip = p => ({ id: p.id, name: p.name, tz: p.tz, city: p.city, lat: p.lat, lon: p.lon });
+    return { me: strip(PEOPLE[STATE.who]), partner: strip(PEOPLE[partnerOf(STATE.who)]), test_clock: STATE.testClock };
+  },
+  async jul_calendar() {
+    await mockCall();
+    const me = STATE.who, p = partnerOf(me), now = simNow();
+    return {
+      server_now: iso(now), test_clock: STATE.testClock,
+      doors: DAYS.map(day => {
+        const n = day.door_no, ua = unlocksAt(me, n), op = openedAt(me, n);
+        return { door_no: n, unlock_date: day.unlock_date, kind: day.kind, advent_sunday: day.advent_sunday, unlocks_at: iso(ua), unlocked: now >= ua, ready: !!store[me][n].note, opened_at: iso(op), partner_opened_at: iso(openedAt(p, n)), content: op ? doorContent(me, n) : null };
+      }),
+    };
+  },
+  async jul_open(n) {
+    await mockCall();
+    const me = STATE.who;
+    if (simNow() < unlocksAt(me, n)) fail('locked');
+    if (!store[me][n].note) fail('not_ready');
+    if (!openedAt(me, n) && !STATE.testClock) store[me][n].opened_at = simNow(); // test sessions are dry-run
+    return doorContent(me, n);
+  },
+  async jul_reply(n, kind, body = null, photo_path = null) {
+    await mockCall();
+    if (STATE.testClock) fail('test_session_read_only');
+    const me = STATE.who;
+    if (!openedAt(me, n)) fail('not_opened');
+    store[me][n].replies.push({ id: Date.now(), kind, body: body && body.trim() ? body.trim() : null, photo_path, created_at: iso(simNow()) });
+    return doorContent(me, n);
+  },
+  async jul_writing() {
+    await mockCall();
+    const to = partnerOf(STATE.who);
+    return { server_now: iso(simNow()), recipient: to, doors: DAYS.map(day => ({ door_no: day.door_no, unlock_date: day.unlock_date, kind: day.kind, advent_sunday: day.advent_sunday, default_extra: day.default_extra, unlocks_at: iso(unlocksAt(to, day.door_no)), editable: !openedAt(to, day.door_no), content: doorContent(to, day.door_no) })) };
+  },
+  async jul_save(n, p) {
+    await mockCall();
+    if (STATE.testClock) fail('test_session_read_only');
+    const to = partnerOf(STATE.who);
+    if (openedAt(to, n)) fail('not_editable');
+    const t = v => (v && String(v).trim()) || null;
+    Object.assign(store[to][n], { note: t(p.note), extra_kind: t(p.extra_kind), memory_caption: t(p.memory_caption), photo_path: t(p.photo_path), task: t(p.task), gift_hint: t(p.gift_hint), date_idea: t(p.date_idea) });
+    if (p.photo_path) store[to][n].photo_mock = null;
+    return doorContent(to, n);
+  },
+};
+async function uploadPhoto(blob, path) { await mockCall(); PHOTO_URLS[path] = URL.createObjectURL(blob); return path; }
+
+/* == app state (real build: token in localStorage['jul.token'], ME from jul_me) == */
+const STATE = { who: 'her', testClock: false, offline: false, claimed: { him: false, her: false }, simBase: Date.parse('2026-12-06T16:00:00Z'), simSetAt: Date.now(), screen: 'calendar', glossManual: null };
+const simNow = () => STATE.simBase + (Date.now() - STATE.simSetAt);
+let serverOffset = 0;
+const clientNow = () => Date.now() + serverOffset; // L2: countdowns use the server clock
+let ME = null, CAL = null, WR = null;
+store = buildStore();
+
+/* == toast / errors == */
+let toastTimer;
+function toast(html, { sticky = false, assertive = false } = {}) {
+  const t = $('#toast');
+  const host = $('#sheet').open ? $('#sheet') : document.body; // dialogs sit in the top layer
+  if (t.parentElement !== host) host.append(t);
+  t.setAttribute('aria-live', assertive ? 'assertive' : 'polite');
+  t.innerHTML = html;
+  t.classList.add('is-on');
+  clearTimeout(toastTimer);
+  if (!sticky) toastTimer = setTimeout(() => t.classList.remove('is-on'), 4000);
+}
+const hideToast = () => $('#toast').classList.remove('is-on');
+const ERR = {
+  unauthorized: ['Du er blevet logget ud. Log ind igen.', 'You’ve been signed out.'],
+  bad_passphrase: ['Den kender jeg ikke — prøv igen.', 'I don’t know that one — try again.'],
+  weak_passphrase: ['Vælg en anden: mindst 12 tegn, og ikke den samme som din partners.', 'At least 12 characters, not the same as your partner’s.'],
+  already_claimed: ['Den plads er taget. Log ind med din adgangskode i stedet.', 'Already claimed — sign in instead.'],
+  bad_identity: ['Vælg hvor du er først.', 'Pick where you are first.'],
+  locked: ['Ikke endnu! Den åbner kl. 00.00.', 'Not yet! Opens at midnight.'],
+  not_ready: ['Den er ikke helt pakket ind endnu ♥', 'It isn’t quite wrapped yet.'],
+  not_opened: ['Åbn lågen først.', 'Open the door first.'],
+  no_such_door: ['Den låge findes ikke.', 'That door doesn’t exist.'],
+  test_session_read_only: ['Testur er slået til — der gemmes ikke noget.', 'Test clock is on — nothing is saved.'],
+  network: ['Ingen forbindelse — jeg prøver igen om lidt.', 'No connection — trying again shortly.'],
+  decode_failed: ['Det billede kunne jeg ikke læse. Vælg venligst et JPG.', 'Please pick a JPG.'],
+  unknown: ['Noget gik galt. Prøv igen.', 'Something went wrong. Try again.'],
+};
+const codeOf = e => e?.code || 'unknown'; // real build: parse PostgREST error.message for the raised code
+const errText = code => { const [da, en] = ERR[code] || ERR.unknown; return `${esc(da)}${g(en)}`; };
+function handleError(e) {
+  const code = codeOf(e);
+  if (code === 'unauthorized') { showAuth('signin', errText(code)); return; }
+  if (code === 'network') { toast(errText(code), { sticky: true, assertive: true }); return; }
+  toast(errText(code));
+}
+
+/* == header.js == */
+function renderClocks() {
+  const me = ME.me, a = PEOPLE.him, b = PEOPLE.her; // west → east
+  const clock = (p, right) => `<div class="clock${right ? ' clock--right' : ''}"><span class="clock__city">${esc(p.city)}</span><span class="clock__time" data-clock="${p.tz}"></span><span class="clock__date" data-clockdate="${p.tz}"></span>${p.id === me.id ? '<span class="clock__you">(dig)</span>' : ''}</div>`;
+  const d = 'M14 34 C 52 6, 84 50, 110 28 S 170 6, 206 32';
+  $('#clocks').innerHTML = `${clock(a, false)}
+    <svg class="distance" viewBox="0 0 220 62" role="img" aria-label="${KM} kilometer mellem jer">
+      <path class="distance__path" d="${d}"/>
+      <circle class="distance__dot--a" cx="14" cy="34" r="4.5"/><circle class="distance__dot--b" cx="206" cy="32" r="4.5"/>
+      <g class="distance__heart"><path d="M0 -2.4C-1.2-4.4-4.4-4.1-4.4-1.4-4.4.9-1.4 2.6 0 4c1.4-1.4 4.4-3.1 4.4-5.4 0-2.7-3.2-3-4.4-1z"/>
+        <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.67;1" calcMode="linear" path="${d}"/></g>
+      <text class="distance__label" x="110" y="57" text-anchor="middle">${KM} km</text>
+    </svg>${clock(b, true)}`;
+  const svg = $('#clocks .distance');
+  if (isReduced() && svg.pauseAnimations) { svg.pauseAnimations(); svg.setCurrentTime(4); }
+  tickClocks();
+}
+function tickClocks() {
+  const now = clientNow();
+  $$('[data-clock]').forEach(el => (el.textContent = fmtTime(now, el.dataset.clock)));
+  $$('[data-clockdate]').forEach(el => (el.textContent = fmtShort(now, el.dataset.clockdate)));
+}
+
+/* == calendar.js == */
+const tileState = d => (!d.unlocked ? 'locked' : d.opened_at ? 'opened' : !d.ready ? 'soon' : 'ready');
+const isTogether = d => d.kind === 'sunday' && !!d.opened_at && !!d.partner_opened_at;
+const STATE_DA = { locked: 'Låst', soon: 'Kommer snart', ready: 'Klar til at åbne', opened: 'Åbnet' };
+
+function doorAria(d, today) {
+  const st = tileState(d);
+  const name = d.door_no === 0 ? 'Prolog' : `Låge ${d.door_no}`;
+  let s = `${today ? 'I dag. ' : ''}${name}, ${dayMonth(d.unlock_date)}.`;
+  if (d.kind === 'sunday') s += ` ${d.advent_sunday}. søndag i advent.`;
+  if (d.kind === 'finale') s += ' Juleaften.';
+  s += ` ${STATE_DA[st]}`;
+  if (st === 'locked') s += `, åbner om ${rel(Date.parse(d.unlocks_at) - clientNow())}`;
+  if (isTogether(d)) s += ', åbnet af jer begge';
+  return s + '.';
+}
+function tileHTML(d, { today = false, tag = 'button' } = {}) {
+  const st = tileState(d), together = isTogether(d), n = d.door_no;
+  const replied = d.content?.replies?.length > 0;
+  let face;
+  if (d.kind === 'finale') face = `<span class="door__corner">24</span><svg class="door__heart" aria-hidden="true"><use href="#i-heart"/></svg>`;
+  else if (n === 0) face = `<svg class="door__star" aria-hidden="true"><use href="#i-star"/></svg>`;
+  else face = `<span class="door__num">${n}</span>`;
+  const glyph = st === 'locked' ? `<svg class="door__glyph" aria-hidden="true"><use href="#i-lock"/></svg>`
+    : st === 'soon' ? `<svg class="door__glyph" aria-hidden="true"><use href="#i-pencil"/></svg>`
+    : st === 'ready' && d.kind !== 'finale' ? `<svg class="door__bow" aria-hidden="true"><use href="#i-bow"/></svg>` : '';
+  const sub = d.kind === 'sunday' ? `<span class="door__sub">${n === 0 ? '29/11 · 1. s.' : `${d.advent_sunday}. s. i advent`}</span>` : '';
+  const inside = together ? '✦' : replied ? '♥' : '';
+  // BEM modifiers mirror the data attributes so either selector style works in app.css
+  const cls = `door door--${st} door--${d.kind}${together ? ' door--together' : ''}${today ? ' door--today' : ''}`;
+  const attrs = `class="${cls}" data-n="${n}" data-state="${st}" data-kind="${d.kind}"${today ? ' data-today' : ''}${together ? ' data-together' : ''}`;
+  const inner = `<span class="door__inside" aria-hidden="true">${inside}</span><span class="door__panel" aria-hidden="true">${face}${glyph}${sub}</span>`;
+  return tag === 'button'
+    ? `<button type="button" ${attrs} aria-label="${esc(doorAria(d, today))}"${st === 'locked' ? ' aria-disabled="true"' : ''}>${inner}</button>`
+    : `<div ${attrs} aria-hidden="true">${inner}</div>`;
+}
+function todayDoor() {
+  const td = ymdIn(clientNow(), ME.me.tz);
+  return CAL.doors.find(d => d.unlock_date === td && d.unlocked) || null;
+}
+function renderGrid() {
+  const td = todayDoor();
+  const prev = new Map($$('#grid .door').map(b => [b.dataset.n, b.dataset.state]));
+  $('#grid').innerHTML = CAL.doors.map(d => `<li>${tileHTML(d, { today: td && td.door_no === d.door_no })}</li>`).join('');
+  if (prev.size) for (const b of $$('#grid .door')) if (prev.get(b.dataset.n) === 'locked' && b.dataset.state === 'ready') b.classList.add('is-pop');
+}
+function burnedDays(now, tz) {
+  const [y, m, d] = ymdIn(now, tz).split('-').map(Number);
+  if (y < 2026 || (y === 2026 && m < 12)) return 0;
+  if (y > 2026 || d > 24) return 24;
+  return Math.min(24, d - 1 + hmIn(now, tz) / 24);
+}
+function kalenderlysSVG(burned, todayNum) {
+  const top = 40, bottom = 158, H = bottom - top;
+  const f = Math.min(bottom - 8, top + (H * burned) / 24);
+  let ticks = '';
+  for (let k = 1; k < 24; k++) { const y = top + (H * k) / 24; if (y > f + 1) ticks += `<line x1="11" x2="${k % 4 === 0 ? 29 : 19}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }
+  const num = todayNum ? `<text class="kl__num" x="32" y="${(f + H / 48 + 3).toFixed(1)}">${todayNum}</text>` : '';
+  return `<svg class="kalenderlys" viewBox="0 0 44 172" aria-hidden="true">
+    <circle class="halo" cx="20" cy="${f - 14}" r="15"/>
+    <rect class="kl__wax" x="11" y="${f}" width="18" height="${bottom - f}" rx="2"/>
+    <g class="kl__ticks">${ticks}</g>${num}
+    <line class="kl__wick" x1="20" x2="20" y1="${f - 6}" y2="${f}"/>
+    <path class="flame" d="M20 ${f - 28}C27 ${f - 17} 26 ${f - 8} 20 ${f - 6}C14 ${f - 8} 13 ${f - 17} 20 ${f - 28}Z"/>
+    <path class="flame flame--in" d="M20 ${f - 19}C23 ${f - 13} 23 ${f - 9} 20 ${f - 8}C17 ${f - 9} 17 ${f - 13} 20 ${f - 19}Z"/>
+    <ellipse class="kl__plate" cx="20" cy="${bottom + 4}" rx="18" ry="5"/>
+  </svg>`;
+}
+function countdownTo(isoStr) { return `<span data-countdown="${isoStr}">${rel(Date.parse(isoStr) - clientNow())}</span>`; }
+function renderHero() {
+  const me = ME.me, partner = ME.partner, now = clientNow();
+  $('#greet').innerHTML = `${hello(now, me.tz)}, ${esc(me.name)}${g(HELLO_EN[hello(now, me.tz)])}`;
+  const doors = CAL.doors, td = todayDoor(), next = doors.find(d => !d.unlocked);
+  const missed = doors.filter(d => tileState(d) === 'ready' && d !== td).length;
+  let micro = 'I dag', title, text, cta = '', subs = [];
+  if (!doors[0].unlocked) {
+    title = 'Snart…'; text = `Kalenderen åbner søndag d. 29. november${g('The calendar opens Sunday 29 November')}`;
+    subs.push(`Om ${countdownTo(next.unlocks_at)}`);
+  } else if (td) {
+    const st = tileState(td), n = td.door_no;
+    title = td.kind === 'sunday' ? `${td.advent_sunday}. søndag i advent` : td.kind === 'finale' ? 'Juleaften' : dayMonth(td.unlock_date);
+    if (st === 'ready') {
+      text = td.kind === 'finale' ? `Den sidste låge venter ♥${g('The last door is waiting')}`
+        : td.kind === 'sunday' && td.partner_opened_at ? `${esc(partner.name)} har åbnet sin — åbn din, så tænder I lyset sammen ✦${g(`${partner.name} has opened theirs — open yours to light the candle together`)}`
+        : `Dagens låge venter på dig ♥${g('Today’s door is waiting for you')}`;
+      cta = `<button class="btn btn--primary" type="button" data-open="${n}">${n === 0 ? 'Åbn søndagens låge' : `Åbn låge ${n}`}${g(n === 0 ? 'Open Sunday’s door' : `Open door ${n}`)}</button>`;
+    } else if (st === 'opened') {
+      text = `Dagens låge er åbnet.${g('Today’s door is open.')}`;
+      subs.push(next ? `Næste låge om ${countdownTo(next.unlocks_at)}` : 'Det var den sidste ♥');
+      cta = `<button class="btn btn--ghost btn--small" type="button" data-open="${n}">Læs igen${g('Read again')}</button>`;
+    } else {
+      text = `Dagens låge bliver stadig pakket ind…${g('Today’s door is still being wrapped…')}`;
+      subs.push(`${esc(partner.name)} er i gang med den.`);
+    }
+  } else if (next) {
+    micro = 'I dag'; title = dayMonth(ymdIn(now, me.tz));
+    text = `Ingen låge i dag.${g('No door today.')}`;
+    subs.push(`Næste låge om ${countdownTo(next.unlocks_at)}`);
+  } else {
+    micro = 'Jul'; title = 'Glædelig jul ♥';
+    const left = doors.filter(d => tileState(d) !== 'opened').length;
+    text = left ? `${left} låge${left > 1 ? 'r' : ''} venter stadig på dig.` : `Alle 25 låger er åbnet.${g('All 25 doors are open.')}`;
+  }
+  if (missed && doors[0].unlocked) subs.push(`Du har ${missed} uåbnet${missed > 1 ? 'e' : ''} låge${missed > 1 ? 'r' : ''}${g(`You have ${missed} unopened door${missed > 1 ? 's' : ''}`)}`);
+  const [, mm, dd] = ymdIn(now, me.tz).split('-').map(Number);
+  $('#hero').innerHTML = `${kalenderlysSVG(burnedDays(now, me.tz), mm === 12 && dd <= 24 ? dd : null)}
+    <div><span class="micro">${micro}</span><h2>${title}</h2><p class="hero__text">${text}</p>${cta}${subs.map(s => `<p class="hero__sub">${s}</p>`).join('')}</div>`;
+}
+const KRANS_DATES = ['29/11', '6/12', '13/12', '20/12'];
+function kransData() {
+  return [0, 6, 13, 20].map((n, i) => {
+    const d = CAL.doors[n];
+    const lit = !!d.opened_at, together = isTogether(d);
+    return { n, adv: i + 1, lit, together, label: KRANS_DATES[i], aria: `${i + 1}. søndag i advent, ${KRANS_DATES[i]}. ${together ? 'Tændt af jer begge.' : lit ? 'Tændt.' : d.unlocked ? 'Klar.' : 'Ikke endnu.'}` };
+  });
+}
+function kransSVG(cands, { mini = false, lighting = null } = {}) {
+  const pos = [{ x: 52, y: 98 }, { x: 104, y: 82 }, { x: 156, y: 82 }, { x: 208, y: 98 }];
+  const candle = (c, i) => {
+    const p = pos[i], h = 44, w = 16, y = p.y - h, lit = c.lit || lighting === c.n;
+    const fl = `<path class="flame" d="M${p.x} ${y - 26}C${p.x + 7} ${y - 15} ${p.x + 6} ${y - 7} ${p.x} ${y - 5}C${p.x - 6} ${y - 7} ${p.x - 7} ${y - 15} ${p.x} ${y - 26}Z"/><path class="flame flame--in" d="M${p.x} ${y - 18}C${p.x + 3} ${y - 12} ${p.x + 3} ${y - 8} ${p.x} ${y - 7}C${p.x - 3} ${y - 8} ${p.x - 3} ${y - 12} ${p.x} ${y - 18}Z"/>`;
+    return `<g class="kcandle${lighting === c.n ? ' is-lighting' : ''}" data-door="${c.n}"${mini ? '' : ` tabindex="0" role="button" aria-label="${esc(c.aria)}"`}>
+      ${c.together ? `<circle class="halo halo--together" cx="${p.x}" cy="${y - 13}" r="21"/>` : lit ? `<circle class="halo" cx="${p.x}" cy="${y - 13}" r="14"/>` : ''}
+      <rect class="kcandle__body" x="${p.x - w / 2}" y="${y}" width="${w}" height="${h}" rx="3"/>
+      <text class="kcandle__num" x="${p.x}" y="${y + h / 2 + 2}" text-anchor="middle">${c.adv}</text>
+      <line class="kl__wick" x1="${p.x}" x2="${p.x}" y1="${y - 5}" y2="${y}"/>${lit ? fl : ''}
+      ${mini ? '' : `<text class="kcandle__date" x="${p.x}" y="148" text-anchor="middle">${c.label}</text>`}</g>`;
+  };
+  let berries = '';
+  for (const t of [0.2, 0.75, 1.3, 1.9, 2.5, 3.05, 3.6, 4.3, 5.0, 5.6]) berries += `<circle class="berry" cx="${(130 + 100 * Math.cos(t)).toFixed(1)}" cy="${(100 + 21 * Math.sin(t)).toFixed(1)}" r="3.6"/>`;
+  return `<svg class="krans-svg" viewBox="0 0 260 ${mini ? 128 : 156}" aria-hidden="${mini}">
+    ${[1, 2].map(i => candle(cands[i], i)).join('')}
+    <ellipse class="krans__ring" cx="130" cy="100" rx="104" ry="22"/><ellipse class="krans__leaves" cx="130" cy="100" rx="104" ry="22"/><ellipse class="krans__leaves2" cx="130" cy="97" rx="98" ry="18"/>
+    ${berries}${[0, 3].map(i => candle(cands[i], i)).join('')}</svg>`;
+}
+function renderKrans() {
+  const c = kransData(), k = c.filter(x => x.lit).length;
+  $('#krans').innerHTML = `${kransSVG(c)}<p class="krans__cap">${k} af 4 lys tændt${g(`${k} of 4 candles lit`)}</p>`;
+}
+function renderCalendar() {
+  renderGrid(); renderHero(); renderKrans(); setBanner();
+  $('#nav-write').innerHTML = `<span>✎ Skriv<span class="wide-only"> til ${PRON[ME.partner.id].obj}</span></span>${g(`Write for ${ME.partner.id === 'her' ? 'her' : 'him'}`)}`;
+  $('#nav-write').setAttribute('aria-label', `Skriv til ${PRON[ME.partner.id].obj}`);
+}
+function skeleton() { $('#grid').innerHTML = Array.from({ length: 25 }, () => '<li><div class="skeleton"></div></li>').join(''); }
+
+// Polling (M2): every 60 s while visible, on visibilitychange, and at the next unlocks_at.
+let pollTimer, unlockTimer, backoff = 60e3;
+async function refreshCalendar() {
+  try {
+    CAL = await api.jul_calendar();
+    serverOffset = Date.parse(CAL.server_now) - Date.now();
+    tickClocks();
+    if (backoff !== 60e3) hideToast();
+    backoff = 60e3;
+    if (STATE.screen === 'calendar') renderCalendar();
+    scheduleUnlock();
+  } catch (e) {
+    if (codeOf(e) === 'network') backoff = Math.min(backoff * 2, 300e3);
+    handleError(e);
+  }
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(() => { if (document.visibilityState === 'visible') refreshCalendar(); }, backoff);
+}
+function scheduleUnlock() {
+  clearTimeout(unlockTimer);
+  const next = CAL.doors.find(d => !d.unlocked);
+  if (next) unlockTimer = setTimeout(refreshCalendar, Math.min(Date.parse(next.unlocks_at) - clientNow() + 500, 2 ** 31 - 1));
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ME && STATE.screen === 'calendar') refreshCalendar(); });
+
+// --- door interactions
+const sheet = $('#sheet'), sheetBody = $('#sheet-body');
+let lastFocus = null, stageBusy = false;
+function openSheet(title, theme = '') {
+  $('#sheet-title').textContent = title;
+  sheet.dataset.theme = theme;
+  $('.snow', sheet)?.remove();
+  if (!sheet.open) { lastFocus = document.activeElement; sheet.showModal(); }
+  sheet.scrollTop = 0;
+}
+sheet.addEventListener('close', () => { $('.snow', sheet)?.remove(); stageBusy = false; if (lastFocus?.isConnected) lastFocus.focus(); if (STATE.screen === 'calendar' && CAL) renderCalendar(); });
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); if (e.target.closest('[data-act="close-sheet"]')) sheet.close(); });
+
+function onDoor(n, el) {
+  const d = CAL.doors[n], st = tileState(d), partner = ME.partner;
+  if (st === 'locked') {
+    if (el && !isReduced()) { el.classList.remove('is-shaking'); void el.offsetWidth; el.classList.add('is-shaking'); }
+    const ua = Date.parse(d.unlocks_at);
+    toast(`Ikke endnu! ${n === 0 ? 'Prologen' : `Låge ${n}`} åbner ${fmtWeekday(ua, ME.me.tz)} kl. 00.00 — om ${rel(ua - clientNow())}.${g(`Not yet! Opens at midnight — in ${rel(ua - clientNow())}.`)}`);
+    return;
+  }
+  if (st === 'soon') { toast(`${esc(partner.name)} pakker stadig låge ${n} ind. Kig igen lidt senere ♥${g(`${partner.name} is still wrapping door ${n}.`)}`); return; }
+  if (st === 'opened') { showLetter(metaOf(d), d.content, { who: ME.me.id }); return; }
+  showStage(metaOf(d), () => api.jul_open(n));
+}
+const metaOf = d => ({ door_no: d.door_no, kind: d.kind, advent_sunday: d.advent_sunday, unlock_date: d.unlock_date, opened_at: d.opened_at, partner_opened_at: d.partner_opened_at });
+function stageTitle(m) { return `${m.door_no === 0 ? 'Prolog' : `Låge ${m.door_no}`} · ${dateLong(m.unlock_date)}`; }
+function showStage(meta, opener) {
+  const n = meta.door_no;
+  openSheet(stageTitle(meta), meta.kind === 'finale' ? 'night' : '');
+  let face = `<span class="stage__num">${n}</span>`;
+  if (meta.kind === 'finale') face = `<svg class="stage__heart" aria-hidden="true"><use href="#i-heart"/></svg><span class="stage__label">Juleaften</span>`;
+  else if (n === 0) face = `<svg class="stage__star" aria-hidden="true"><use href="#i-star"/></svg><span class="stage__label">1. søndag i advent</span>`;
+  else if (meta.kind === 'sunday') face += `<span class="stage__label">${meta.advent_sunday}. søndag i advent</span>`;
+  const sparks = Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, r = 70 + Math.random() * 60; return `<span class="spark" style="--dx:${(Math.cos(a) * r).toFixed(0)}px;--dy:${(Math.sin(a) * r).toFixed(0)}px"></span>`; }).join('');
+  sheetBody.innerHTML = `<div class="stage" data-kind="${meta.kind}">
+    <div class="stage__frame"><div class="stage__inside"><div class="sparkles">${sparks}</div></div>
+      <button class="stage__door" type="button" aria-label="Åbn ${n === 0 ? 'prologen' : `låge ${n}`}">${face}<span class="stage__knob" aria-hidden="true"></span></button></div>
+    <p class="stage__hint">Tryk på lågen for at åbne den${g('Tap the door to open it')}</p>
+    <p class="stage__msg" role="status"></p></div>`;
+  const stage = $('.stage', sheetBody);
+  $('.stage__door', stage).focus();
+  $('.stage__door', stage).addEventListener('click', async () => {
+    if (stageBusy) return; stageBusy = true;
+    const reduce = isReduced();
+    stage.classList.add(reduce ? 'is-fading' : 'is-opening'); // optimistic (§3.7)
+    navigator.vibrate?.(12);
+    const [res] = await Promise.allSettled([opener(), wait(reduce ? 200 : 640)]);
+    if (res.status === 'rejected') {
+      stage.classList.remove('is-opening', 'is-fading');
+      const code = codeOf(res.reason);
+      $('.stage__msg', stage).innerHTML = errText(code);
+      if (code === 'network') handleError(res.reason);
+      stageBusy = false;
+      if (CAL) refreshCalendar();
+      return;
+    }
+    if (CAL && !opener.sample) { CAL = await api.jul_calendar().catch(() => CAL); }
+    const fresh = CAL && !opener.sample ? metaOf(CAL.doors[n]) : meta;
+    showLetter({ ...fresh, opened_at: fresh.opened_at || new Date().toISOString() }, res.value, { who: opener.who || ME.me.id, rise: !reduce, justOpened: true });
+    stageBusy = false;
+  });
+}
+
+function extraHTML(c, seed, who) {
+  let k = c.extra_kind;
+  if (k === 'memory' && !c.photo_path && !c.photo_mock && !c.memory_caption) k = 'tradition'; // contract §3.4 fallback
+  if (k === 'task' && !c.task) k = 'tradition'; // client rule: empty task falls back too
+  if (k === 'memory') {
+    const img = c.photo_path && photoUrl(c.photo_path) ? `<img src="${esc(photoUrl(c.photo_path))}" alt="Minde">` : c.photo_mock ? `<div class="ph ph--${esc(c.photo_mock)}" role="img" aria-label="Eksempelbillede"></div>` : '';
+    return `<div class="extra" data-kind="memory"><span class="micro">Kan du huske…?</span>${g('Do you remember…?')}<figure class="polaroid">${img}<figcaption lang="en" data-fill="memory_caption"></figcaption></figure></div>`;
+  }
+  if (k === 'task') return `<div class="extra" data-kind="task"><span class="micro">Dagens lille opgave</span>${g('Today’s little task')}<p class="extra__task" lang="en" data-fill="task"></p><p class="help">Send et ♥ når den er klaret.${g('Send a ♥ when it’s done.')}</p></div>`;
+  if (!seed) return '';
+  return `<div class="extra" data-kind="tradition"><span class="micro">${who === 'him' ? 'Dansk jul' : 'Amerikansk jul'}</span>${g(who === 'him' ? 'Danish Christmas' : 'American Christmas')}<h3 lang="${who === 'him' ? 'da' : 'en'}">${esc(seed.tradition_title)}</h3><p lang="en">${esc(seed.tradition_body)}</p></div>`;
+}
+function wordHTML(seed, who) {
+  if (!seed?.word) return '';
+  const da = who === 'him';
+  return `<div class="word"><span class="micro">Dagens ord</span>${g('Word of the day')}<p><b class="word__w" lang="${da ? 'da' : 'en'}">${esc(seed.word)}</b>${seed.word_pronunciation ? ` <span class="word__p">[${esc(seed.word_pronunciation)}]</span>` : ''} <span lang="${da ? 'en' : 'da'}">— ${esc(seed.word_translation)}</span></p>${da && seed.word_pronunciation ? '<span class="help">cirka udtale</span>' : ''}</div>`;
+}
+function togetherHTML(meta, who) {
+  const p = PEOPLE[partnerOf(who)].name;
+  if (meta.opened_at && meta.partner_opened_at) return `<p class="together"><span aria-hidden="true">✦</span><span>${esc(p)} har også åbnet sin. I har tændt lyset sammen.${g('You lit the candle together.')}</span></p>`;
+  return `<p class="together together--waiting"><span aria-hidden="true">🕯</span><span>Når ${esc(p)} åbner sin, tænder I lyset sammen.${g(`When ${p} opens theirs, you light it together.`)}</span></p>`;
+}
+function letterHTML(meta, c, opts) {
+  const who = opts.who, signer = PEOPLE[partnerOf(who)], seed = c.seed;
+  const sun = meta.kind === 'sunday', fin = meta.kind === 'finale';
+  const out = [];
+  if (opts.preview) out.push(`<div class="ribbon">Forhåndsvisning${g('Preview')}</div>`);
+  if (sun) {
+    const cands = opts.krans || [0, 6, 13, 20].map((n, i) => ({ n, adv: i + 1, lit: n === meta.door_no || (CAL ? !!CAL.doors[n].opened_at : false), together: !opts.preview && (n === meta.door_no ? !!meta.partner_opened_at : CAL ? isTogether(CAL.doors[n]) : false) }));
+    out.push(`<header class="advent-head">${kransSVG(cands, { mini: true, lighting: opts.justOpened ? meta.door_no : null })}<h2>${meta.advent_sunday}. søndag i advent</h2>${g(`${ordEn(meta.advent_sunday)} Sunday of Advent`)}</header>`);
+  }
+  if (fin) out.push(`<header class="finale-head"><svg class="finale-heart" aria-hidden="true"><use href="#i-heart"/></svg><h2>Glædelig jul, ${esc(PEOPLE[who].name)}</h2>${g('Merry Christmas')}</header>`);
+  out.push(`<p class="micro letter__date">${esc(dateLong(meta.unlock_date))}</p>`);
+  out.push(`<div class="letter__note" lang="en" data-fill="note"></div><p class="letter__sig" aria-label="fra ${esc(signer.name)}">— ${esc(signer.name)}</p>`);
+  if (sun || fin) {
+    if (c.gift_hint) out.push(`<div class="gift"><span class="micro">Gaven</span>${g('The gift')}<div class="gift-tag" lang="en" data-fill="gift_hint"></div></div>`);
+    if (c.date_idea) out.push(`<div class="date-card"><span class="micro">Dagens date</span>${g('Today’s date')}<p lang="en" data-fill="date_idea"></p></div>`);
+    if (sun && !opts.preview) out.push(togetherHTML(meta, who));
+  } else out.push(extraHTML(c, seed, who));
+  out.push(wordHTML(seed, who));
+  if (fin) out.push(`<p class="finale-foot">Tak for en jul sammen — på ${KM} km afstand.${g('Thank you for a Christmas together, 7,172 km apart.')}</p>`);
+  if (!opts.preview) out.push(`<section class="replies" aria-label="Dine svar"></section><section class="composer" aria-label="Svar"></section>`);
+  return `<article class="letter${opts.rise ? ' rise' : opts.justOpened ? ' fade-in' : ''}" data-kind="${meta.kind}">${out.join('')}</article>`;
+}
+function fill(root, c) { $$('[data-fill]', root).forEach(el => (el.textContent = c[el.dataset.fill] ?? '')); } // L4: user text via textContent only
+function showLetter(meta, c, opts) {
+  openSheet(stageTitle(meta), meta.kind === 'finale' ? 'night' : '');
+  sheetBody.innerHTML = letterHTML(meta, c, opts);
+  fill(sheetBody, c);
+  if (meta.kind === 'finale' && !isReduced()) snow();
+  if (!opts.preview) { renderReplies($('.replies', sheetBody), c.replies, 'Dine svar'); renderComposer(meta, c, opts); }
+  $('[data-act="close-sheet"]', sheet).focus({ preventScroll: true });
+}
+function snow() {
+  const s = document.createElement('div'); s.className = 'snow'; s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = Array.from({ length: 40 }, () => `<i class="flake" style="left:${(Math.random() * 100).toFixed(1)}%;--sz:${(2 + Math.random() * 4).toFixed(1)}px;--dur:${(12 + Math.random() * 8).toFixed(1)}s;--delay:-${(Math.random() * 20).toFixed(1)}s;--sway:${(Math.random() * 40 - 20).toFixed(0)}px"></i>`).join('');
+  sheet.prepend(s);
+}
+function renderReplies(box, replies, heading) {
+  if (!box) return;
+  box.replaceChildren();
+  if (!replies?.length) return;
+  const h = document.createElement('span'); h.className = 'micro'; h.textContent = heading; box.append(h);
+  const ul = document.createElement('ul'); ul.className = 'reply-list';
+  for (const r of replies) {
+    const li = document.createElement('li'); li.className = `reply reply--${r.kind}`;
+    if (r.kind === 'heart') { li.textContent = '♥'; li.setAttribute('aria-label', 'Hjerte'); }
+    else if (r.kind === 'text') { li.textContent = r.body; li.lang = 'en'; }
+    else {
+      const fig = document.createElement('figure'); fig.className = 'polaroid';
+      const url = photoUrl(r.photo_path);
+      if (url) { const img = document.createElement('img'); img.src = url; img.alt = 'Billede'; fig.append(img); }
+      else { const ph = document.createElement('div'); ph.className = 'ph ph--b'; fig.append(ph); }
+      if (r.body) { const cap = document.createElement('figcaption'); cap.textContent = r.body; fig.append(cap); }
+      li.append(fig);
+    }
+    ul.append(li);
+  }
+  box.append(ul);
+}
+function renderComposer(meta, c, opts) {
+  const box = $('.composer', sheetBody); if (!box) return;
+  const n = meta.door_no, partner = PEOPLE[partnerOf(opts.who)].name, sample = !!opts.sample;
+  const hasHeart = c.replies.some(r => r.kind === 'heart');
+  box.innerHTML = `
+    <div class="composer__row">
+      <button class="heart-btn" type="button" aria-pressed="${hasHeart}" ${hasHeart ? 'aria-disabled="true"' : ''} aria-label="${hasHeart ? 'Hjerte sendt' : 'Send et hjerte'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5l-1.4-1.3C5.4 14.5 2 11.4 2 7.6 2 4.5 4.4 2 7.5 2c1.7 0 3.4.8 4.5 2.1C13.1 2.8 14.8 2 16.5 2 19.6 2 22 4.5 22 7.6c0 3.8-3.4 6.9-8.6 11.6L12 20.5z"/></svg></button>
+      <span class="heart-label">${hasHeart ? `Hjerte sendt${g('Heart sent')}` : `Send et hjerte${g('Send a heart')}`}</span>
+    </div>
+    <div class="composer__actions">
+      <button class="btn btn--ghost btn--small" type="button" data-act="text">Skriv tilbage${g('Write back')}</button>
+      <label class="btn btn--ghost btn--small">📷 Send et billede${g('Send a photo')}<input class="visually-hidden" type="file" accept="image/*" data-act="photo"></label>
+    </div>
+    <form class="composer__text" hidden>
+      <label class="visually-hidden" for="reply-text">Svar til ${esc(partner)}</label>
+      <textarea id="reply-text" class="input" rows="3" maxlength="2000" lang="en" placeholder="Et par ord til ${esc(partner)}…"></textarea>
+      <div class="composer__send"><button class="btn btn--ghost btn--small" type="button" data-act="cancel">Fortryd</button><button class="btn btn--primary btn--small">Send</button></div>
+    </form>
+    <div class="composer__photo" hidden></div>
+    <p class="composer__msg" role="status"></p>`;
+  const msg = $('.composer__msg', box);
+  const after = content => { c.replies = content.replies; renderReplies($('.replies', sheetBody), c.replies, 'Dine svar'); renderComposer(meta, c, opts); if (CAL) refreshCalendar(); };
+  const send = async (kind, body, path) => {
+    if (sample) { c.replies = [...c.replies, { id: Date.now(), kind, body, photo_path: path }]; after(c); return; }
+    try { after(await api.jul_reply(n, kind, body, path)); } catch (e) { msg.innerHTML = errText(codeOf(e)); }
+  };
+  $('.heart-btn', box).addEventListener('click', e => {
+    if (hasHeart) return; // one heart per door (no delete RPC — R1)
+    const b = e.currentTarget; b.setAttribute('aria-pressed', 'true');
+    if (!isReduced()) b.classList.add('is-pop');
+    setTimeout(() => send('heart', null, null), isReduced() ? 0 : 380);
+  });
+  const form = $('.composer__text', box);
+  $('[data-act="text"]', box).addEventListener('click', () => { form.hidden = false; $('textarea', form).focus(); });
+  $('[data-act="cancel"]', form).addEventListener('click', () => { form.hidden = true; });
+  form.addEventListener('submit', e => { e.preventDefault(); const v = $('textarea', form).value.trim(); if (v) send('text', v, null); });
+  $('[data-act="photo"]', box).addEventListener('change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    msg.textContent = '';
+    try {
+      const r = await resizeToJpeg(file);
+      const url = URL.createObjectURL(r.blob);
+      const pane = $('.composer__photo', box); pane.hidden = false;
+      pane.innerHTML = `<figure class="polaroid"><img src="${url}" alt="Valgt billede"></figure>
+        <label class="visually-hidden" for="photo-cap">Billedtekst</label><input id="photo-cap" class="input" maxlength="2000" placeholder="Billedtekst (valgfri)">
+        <div class="composer__send"><button class="btn btn--ghost btn--small" type="button" data-act="pcancel">Fortryd</button><button class="btn btn--primary btn--small" type="button" data-act="psend">Send billede</button></div>`;
+      $('[data-act="pcancel"]', pane).addEventListener('click', () => { pane.hidden = true; pane.innerHTML = ''; });
+      $('[data-act="psend"]', pane).addEventListener('click', async ev => {
+        ev.currentTarget.disabled = true; ev.currentTarget.textContent = 'Sender…';
+        try { const path = await uploadPhoto(r.blob, r.path); await send('photo', $('#photo-cap', pane).value.trim() || null, path); }
+        catch (err) { msg.innerHTML = errText(codeOf(err)); }
+      });
+    } catch (err) { msg.innerHTML = errText(codeOf(err)); }
+  });
+}
+
+$('#grid').addEventListener('click', e => { const b = e.target.closest('.door'); if (b) onDoor(+b.dataset.n, b); });
+$('#hero').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) onDoor(+b.dataset.open, null); });
+$('#krans').addEventListener('click', e => { const c = e.target.closest('.kcandle'); if (c) onDoor(+c.dataset.door, null); });
+$('#krans').addEventListener('keydown', e => { const c = e.target.closest('.kcandle'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onDoor(+c.dataset.door, null); } });
+
+/* == write.js == */
+let editingN = null, draftTimer;
+const draftKey = n => `jul.draft.${WR.recipient}.${n}`;
+const store_ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+async function refreshWrite(keepEditor = true) {
+  try {
+    WR = await api.jul_writing();
+    serverOffset = Date.parse(WR.server_now) - Date.now();
+    renderWriteList();
+    if (keepEditor && editingN != null) openEditor(editingN, { keepOpen: true });
+    else if (window.innerWidth >= 900) $('#editor').innerHTML = `<div class="editor__empty"><div><svg aria-hidden="true"><use href="#i-heart"/></svg><p>Vælg en låge til venstre.</p>${g('Pick a door on the left.')}</div></div>`;
+    setBanner();
+  } catch (e) { handleError(e); }
+}
+function rowStatus(d) { return !d.editable ? 'opened' : d.content.note ? 'written' : 'empty'; }
+function renderWriteList() {
+  const rec = WR.recipient, pr = PRON[rec], myTz = ME.me.tz, theirTz = PEOPLE[rec].tz, now = clientNow();
+  $('#write-title').innerHTML = `Skriv til ${pr.obj}${g(`Write for ${rec === 'her' ? 'her' : 'him'}`)}`;
+  const written = WR.doors.filter(d => d.content.note).length;
+  const late = WR.doors.find(d => d.editable && !d.content.note && Date.parse(d.unlocks_at) <= now);
+  const next = WR.doors.find(d => d.editable && !d.content.note && Date.parse(d.unlocks_at) > now);
+  let due;
+  if (late) due = `<p class="next-due next-due--late"><b>${pr.Subj} kan se låge ${late.door_no} nu — og den er tom.</b> Den viser »kommer snart«, indtil du skriver.${g(`${rec === 'her' ? 'She' : 'He'} can see door ${late.door_no} now and it’s empty.`)}</p>`;
+  else if (next) { const ua = Date.parse(next.unlocks_at); due = `<p class="next-due">Næste: <b>låge ${next.door_no}</b> åbner for ${pr.obj} <b>${fmtShort(ua, theirTz)} kl. ${fmtTime(ua, theirTz)}</b> ${pr.poss} tid (${fmtShort(ua, myTz)} kl. ${fmtTime(ua, myTz)} din tid) — om ${countdownTo(next.unlocks_at)}.${g('Next door to write, with both time zones.')}</p>`; }
+  else due = `<p class="next-due">Alle låger er skrevet ✓${g('All doors are written.')}</p>`;
+  $('#write-summary').innerHTML = `<p>${written} af 25 låger skrevet${g(`${written} of 25 doors written`)}</p><div class="progress" aria-hidden="true"><span style="width:${(written / 25) * 100}%"></span></div>${due}`;
+  $('#write-list').innerHTML = WR.doors.map(d => {
+    const st = rowStatus(d), ua = Date.parse(d.unlocks_at), until = ua - now, n = d.door_no;
+    const chip = d.kind === 'sunday' ? '<span class="chip chip--sunday">Søndag</span>' : d.kind === 'finale' ? '<span class="chip chip--finale">Juleaften</span>' : '';
+    const pill = st === 'opened' ? `<span class="pill pill--opened">Åbnet 🔒</span>${d.content.replies.length ? `<span class="urgent urgent--soon">♥ ${d.content.replies.length}</span>` : ''}` : st === 'written' ? '<span class="pill pill--written">Skrevet ✓</span>' : '<span class="pill pill--empty">Tom</span>';
+    let urgent = '';
+    if (st === 'empty') urgent = until <= 0 ? `<span class="urgent">${pr.Subj} venter!</span>` : until < 24 * 3600e3 ? `<span class="urgent">Åbner om ${rel(until)}</span>` : until < 48 * 3600e3 ? '<span class="urgent urgent--soon">Åbner i morgen</span>' : '';
+    return `<li><button type="button" class="wrow" data-n="${n}" data-kind="${d.kind}" data-status="${st}" ${editingN === n ? 'aria-current="true"' : ''}>
+      <span class="wrow__tile" aria-hidden="true">${d.kind === 'finale' ? '♥' : n === 0 ? '★' : n}</span>
+      <span><span class="wrow__date">${cap(fmtShort(Date.parse(d.unlock_date + 'T12:00:00Z'), 'UTC'))}</span>${chip}<span class="wrow__meta" style="display:block">${n === 0 ? 'Prolog · ' : ''}${d.kind === 'daily' ? ({ tradition: 'Tradition', memory: 'Minde', task: 'Opgave' }[d.content.extra_kind] || '') : 'Gave + date'}</span></span>
+      <span class="wrow__status">${pill}${urgent}</span></button></li>`;
+  }).join('');
+}
+function payloadFromForm(form) {
+  const fd = new FormData(form);
+  return { note: fd.get('note') || '', extra_kind: fd.get('extra_kind') || '', memory_caption: fd.get('memory_caption') || '', photo_path: fd.get('photo_path') || '', task: fd.get('task') || '', gift_hint: fd.get('gift_hint') || '', date_idea: fd.get('date_idea') || '' };
+}
+function openEditor(n, { keepOpen = false } = {}) {
+  editingN = n;
+  const d = WR.doors[n], c = d.content, rec = WR.recipient, pr = PRON[rec];
+  const ua = Date.parse(d.unlocks_at), theirTz = PEOPLE[rec].tz, myTz = ME.me.tz;
+  const ed = $('#editor');
+  const head = `<div class="editor__head"><button class="icon-btn editor__back" type="button" data-act="back" aria-label="Tilbage til listen">←</button><div><span class="micro">${n === 0 ? 'Prolog · 1. søndag i advent' : d.kind === 'sunday' ? `Låge ${n} · ${d.advent_sunday}. søndag i advent` : d.kind === 'finale' ? 'Låge 24 · juleaften' : `Låge ${n}`}</span><h2>${cap(dateLong(d.unlock_date))}</h2></div></div>
+    <p class="unlock-line">Åbner for ${pr.obj}: <b>${fmtShort(ua, theirTz)} kl. ${fmtTime(ua, theirTz)}</b> (${pr.poss} tid) = <b>${fmtShort(ua, myTz)} kl. ${fmtTime(ua, myTz)}</b> (din tid)</p>`;
+  if (!d.editable) {
+    const op = Date.parse(c.opened_at);
+    ed.innerHTML = `${head}<div class="frozen-banner"><span aria-hidden="true">🔒</span><span>${pr.Subj} åbnede denne ${fmtWeekday(op, myTz)} kl. ${fmtTime(op, myTz)}. Den kan ikke længere ændres.${g(`${rec === 'her' ? 'She' : 'He'} opened this; it can’t be changed now.`)}</span></div>
+      <div class="ro-block"><span class="micro">Dit brev</span><div class="ro" lang="en" data-fill="note"></div></div>
+      ${c.gift_hint ? '<div class="ro-block"><span class="micro">Gave-hint</span><div class="ro" lang="en" data-fill="gift_hint"></div></div>' : ''}
+      ${c.date_idea ? '<div class="ro-block"><span class="micro">Dagens date</span><div class="ro" lang="en" data-fill="date_idea"></div></div>' : ''}
+      ${d.kind === 'daily' && c.extra_kind === 'task' && c.task ? '<div class="ro-block"><span class="micro">Opgave</span><div class="ro" lang="en" data-fill="task"></div></div>' : ''}
+      ${d.kind === 'daily' && c.extra_kind === 'memory' && c.memory_caption ? '<div class="ro-block"><span class="micro">Minde</span><div class="ro" lang="en" data-fill="memory_caption"></div></div>' : ''}
+      <section class="replies ro-block"></section><div style="height:var(--s5)"></div>`;
+    fill(ed, c);
+    renderReplies($('.replies', ed), c.replies, `${pr.Poss} svar`);
+    if (!c.replies.length) $('.replies', ed).innerHTML = `<p class="help">${pr.Subj} har ikke svaret endnu.</p>`;
+  } else {
+    const draft = store_ls.get(draftKey(n));
+    const v = draft?.payload || { note: c.note || '', extra_kind: c.extra_kind || '', memory_caption: c.memory_caption || '', photo_path: c.photo_path || '', task: c.task || '', gift_hint: c.gift_hint || '', date_idea: c.date_idea || '' };
+    const daily = d.kind === 'daily', seed = c.seed || {};
+    const ek = v.extra_kind || d.default_extra;
+    const curPhoto = v.photo_path && photoUrl(v.photo_path) ? `<figure class="polaroid"><img src="${esc(photoUrl(v.photo_path))}" alt="Valgt billede"></figure>` : c.photo_mock && !v.photo_path ? `<figure class="polaroid"><div class="ph ph--${esc(c.photo_mock)}"></div></figure>` : '';
+    ed.innerHTML = `${head}<form id="editor-form" novalidate>
+      <div class="field"><label for="f-note">Dit brev${g('Your letter')}</label>
+        <textarea id="f-note" name="note" class="input input--note" maxlength="4000" lang="en" aria-describedby="note-help" placeholder="Skriv til ${pr.obj}…"></textarea>
+        <p id="note-help" class="help">Det vigtigste. Resten er valgfrit. Uden brev viser lågen »kommer snart«.${g('The main thing. Without a letter the door shows “coming soon”.')}</p></div>
+      ${daily ? `<fieldset class="field"><legend>Lille ekstra${g('A little extra')}</legend>
+        <div class="seg" role="radiogroup">
+          ${['tradition', 'memory', 'task'].map(k => `<input type="radio" id="ek-${k}" name="extra_kind" value="${k}" ${ek === k ? 'checked' : ''}><label for="ek-${k}">${{ tradition: 'Tradition', memory: 'Minde', task: 'Opgave' }[k]}</label>`).join('')}
+        </div>
+        <div class="panel" data-panel="tradition"><div class="seed-preview"><span class="micro">${pr.Subj} får denne${g(`${rec === 'her' ? 'She' : 'He'} gets this one`)}</span><h3>${esc(seed.tradition_title)}</h3><p lang="en">${esc(seed.tradition_body)}</p></div></div>
+        <div class="panel" data-panel="memory">
+          <div class="photo-pick"><span id="photo-prev">${curPhoto}</span><label class="btn btn--ghost btn--small">📷 Vælg billede${g('Pick a photo')}<input class="visually-hidden" type="file" accept="image/*" id="f-photo"></label></div>
+          <p class="help" id="photo-msg" role="status"></p>
+          <input type="hidden" name="photo_path">
+          <div class="field" style="margin:var(--s3) 0 0"><label for="f-cap">Billedtekst${g('Caption')}</label><input id="f-cap" name="memory_caption" class="input" maxlength="500" lang="en" placeholder="fx Bænken ved havnen"></div>
+          <p class="help">Uden billede og tekst får ${pr.obj} traditionen i stedet.</p>
+        </div>
+        <div class="panel" data-panel="task"><label class="visually-hidden" for="f-task">Opgave</label><textarea id="f-task" name="task" class="input" rows="2" maxlength="500" lang="en" placeholder="En lille ting at gøre i dag…"></textarea>
+          <div class="idea-row"><button class="link" type="button" data-idea="task">Giv mig en idé${g('Give me an idea')}</button></div></div>
+      </fieldset>` : `<input type="hidden" name="extra_kind" value="">
+      <div class="field"><label for="f-gift">Gave-hint${g('Gift hint')}</label><input id="f-gift" name="gift_hint" class="input" maxlength="500" lang="en" placeholder="fx Kig i postkassen… 📬"></div>
+      <div class="field"><label for="f-date">Dagens date${g('Today’s date')}</label><textarea id="f-date" name="date_idea" class="input" rows="2" maxlength="500" lang="en" placeholder="fx Same film, same time, on FaceTime"></textarea>
+        <div class="idea-row"><button class="link" type="button" data-idea="date">Giv mig en idé${g('Give me an idea')}</button></div></div>`}
+      ${seed.word ? `<div class="field"><span class="label">Dagens ord (${pr.subj} får)</span>${wordHTML(seed, rec)}</div>` : ''}
+      <div class="actionbar">
+        <span class="save-status" id="save-status" role="status">${draft ? 'Kladde gendannet fra telefonen' : c.note ? 'Gemt ✓' : ''}</span>
+        <button class="btn btn--ghost btn--small" type="button" data-act="preview">Se som ${pr.obj}</button>
+        <button class="btn btn--primary btn--small" type="submit" ${STATE.testClock ? 'disabled title="Testur — der gemmes ikke"' : ''}>Gem</button>
+      </div></form>`;
+    const form = $('#editor-form');
+    for (const [k, val] of Object.entries(v)) { const el = form.elements[k]; if (el && el.type !== 'radio' && !(el instanceof RadioNodeList)) el.value = val; }
+    const syncPanels = () => { const k = form.elements.extra_kind?.value; $$('.panel', form).forEach(p => (p.hidden = p.dataset.panel !== k)); };
+    if (daily) syncPanels();
+    form.addEventListener('change', e => { if (e.target.name === 'extra_kind') syncPanels(); });
+    form.addEventListener('input', () => {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => { store_ls.set(draftKey(n), { payload: payloadFromForm(form), ts: Date.now() }); $('#save-status').textContent = 'Kladde gemt på telefonen'; }, 1000);
+    });
+    $$('[data-idea]', form).forEach(b => b.addEventListener('click', () => {
+      const list = b.dataset.idea === 'task' ? TASK_IDEAS : DATE_IDEAS, el = form.elements[b.dataset.idea === 'task' ? 'task' : 'date_idea'];
+      el.value = list[Math.floor(Math.random() * list.length)]; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus();
+    }));
+    $('#f-photo', form)?.addEventListener('change', async e => {
+      const file = e.target.files[0]; if (!file) return;
+      const m = $('#photo-msg'); m.textContent = 'Gør billedet klar…';
+      try { const r = await resizeToJpeg(file); const path = await uploadPhoto(r.blob, r.path); form.elements.photo_path.value = path; $('#photo-prev').innerHTML = `<figure class="polaroid"><img src="${esc(photoUrl(path))}" alt="Valgt billede"></figure>`; m.textContent = `Klar (${Math.round(r.blob.size / 1024)} KB, uden GPS-data).`; form.dispatchEvent(new Event('input')); }
+      catch (err) { m.innerHTML = errText(codeOf(err)); }
+    });
+    $('[data-act="preview"]', form).addEventListener('click', () => {
+      const p = payloadFromForm(form);
+      const content = { ...c, ...p, extra_kind: p.extra_kind || null, photo_mock: p.photo_path ? null : c.photo_mock, replies: [] };
+      showLetter({ door_no: n, kind: d.kind, advent_sunday: d.advent_sunday, unlock_date: d.unlock_date }, content, { who: rec, preview: true });
+    });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearTimeout(draftTimer); // a pending draft autosave must not overwrite "Gemt ✓"
+      const p = payloadFromForm(form), st = $('#save-status');
+      st.textContent = 'Gemmer…';
+      try {
+        await api.jul_save(n, p);
+        store_ls.del(draftKey(n));
+        await refreshWrite(false);
+        openEditor(n, { keepOpen: true });
+        $('#save-status').textContent = `Gemt ✓ ${fmtTime(clientNow(), myTz)}`;
+      } catch (err) {
+        const code = codeOf(err);
+        if (code === 'not_editable') {
+          store_ls.set(`jul.lostDraft.${rec}.${n}`, p);
+          try { await navigator.clipboard?.writeText(p.note); } catch {}
+          toast(`${pr.Subj} nåede at åbne den først. Din sidste ændring er kopieret, så den ikke går tabt.${g('Your last change was copied so it isn’t lost.')}`);
+          await refreshWrite(true);
+        } else { st.innerHTML = errText(code); }
+      }
+    });
+  }
+  ed.classList.add('is-open');
+  $$('.wrow').forEach(b => b.toggleAttribute('aria-current', +b.dataset.n === n));
+  $$('.wrow[aria-current]').forEach(b => b.setAttribute('aria-current', 'true'));
+  if (!keepOpen) (ed.querySelector('textarea, input:not([type=hidden])') || ed).focus({ preventScroll: window.innerWidth >= 900 });
+}
+$('#write-list').addEventListener('click', e => { const b = e.target.closest('.wrow'); if (b) openEditor(+b.dataset.n); });
+$('#editor').addEventListener('click', e => { if (e.target.closest('[data-act="back"]')) { $('#editor').classList.remove('is-open'); const n = editingN; editingN = null; renderWriteList(); $(`.wrow[data-n="${n}"]`)?.focus(); } });
+
+/* == auth (index.html overlay) == */
+function pwField(id, label, auto, help = '') {
+  return `<div class="field"><label for="${id}">${label}</label><div class="pw"><input id="${id}" class="input" type="password" autocomplete="${auto}" minlength="12" required${help ? ` aria-describedby="${id}-help"` : ''}><button type="button" data-toggle-pw="${id}" aria-controls="${id}">Vis</button></div>${help ? `<p class="help" id="${id}-help">${help}</p>` : ''}</div>`;
+}
+async function showAuth(mode, notice = '') {
+  STATE.screen = 'auth';
+  showScreenEl('auth');
+  const box = $('#auth-box');
+  box.innerHTML = `<svg class="auth__heart icon-heart" aria-hidden="true"><use href="#i-heart"/></svg><h1>Vores Julekalender</h1><p class="auth__lead">…</p>`;
+  let status = { him: false, her: false };
+  try { status = await api.jul_status(); } catch (e) { handleError(e); }
+  const unclaimed = ['him', 'her'].filter(w => status[w]);
+  if (mode === 'claim' && !unclaimed.length) mode = 'signin';
+  if (mode === 'claim') {
+    box.innerHTML = `<svg class="auth__heart icon-heart" aria-hidden="true"><use href="#i-heart"/></svg>
+      <h1>Vores Julekalender</h1><p class="auth__lead">Første gang her?${g('First time here?')}</p>
+      <form id="claim-form" novalidate>
+        <fieldset class="choice"><legend>Hvor er du?${g('Where are you?')}</legend>
+          ${unclaimed.map(w => `<input type="radio" name="who" id="who-${w}" value="${w}"><label for="who-${w}">Jeg er i ${esc(PEOPLE[w].city)}<small>${w === 'him' ? 'Iowa, USA' : 'Danmark'}</small></label>`).join('')}
+        </fieldset>
+        ${pwField('pw1', `Vælg din adgangskode${g('Choose your password')}`, 'new-password', 'Mindst 12 tegn. Tip: 3–4 tilfældige ord, fx »kakao sne lygte vinter«. <b id="pw-count">0 / 12</b>')}
+        ${pwField('pw2', `Gentag adgangskoden${g('Repeat password')}`, 'new-password')}
+        <p class="err" id="claim-err" role="alert"></p>
+        <p class="help">Skriv den ned et sikkert sted — den kan ikke gendannes herfra.${g('Write it down — it can’t be recovered from here.')}</p>
+        <button class="btn btn--primary" type="submit" disabled>Gem og gå ind${g('Save and enter')}</button>
+      </form>
+      <p class="auth__foot">Har du allerede en adgangskode? <button class="link" type="button" data-auth="signin">Log ind</button></p>`;
+    const f = $('#claim-form'), btn = $('button[type=submit]', f), err = $('#claim-err');
+    const validate = () => {
+      const a = $('#pw1').value, b = $('#pw2').value;
+      $('#pw-count').textContent = `${Math.min(a.length, 99)} / 12`;
+      err.textContent = b && a !== b ? 'De to adgangskoder er ikke ens.' : '';
+      btn.disabled = !(f.elements.who.value && a.length >= 12 && a === b);
+    };
+    f.addEventListener('input', validate); f.addEventListener('change', validate);
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); btn.disabled = true;
+      try { await api.jul_claim(f.elements.who.value, $('#pw1').value); await greetAndEnter(); }
+      catch (ex) { const code = codeOf(ex); err.innerHTML = errText(code); if (code === 'already_claimed') setTimeout(() => showAuth('signin'), 1500); validate(); }
+    });
+  } else {
+    box.innerHTML = `<svg class="auth__heart icon-heart" aria-hidden="true"><use href="#i-heart"/></svg>
+      <h1>Velkommen hjem</h1><p class="auth__lead">Vores Julekalender</p>
+      ${notice ? `<p class="err" role="alert">${notice}</p>` : ''}
+      <form id="signin-form" novalidate>
+        ${pwField('pw', `Din adgangskode${g('Your password')}`, 'current-password')}
+        <p class="err" id="signin-err" role="alert"></p>
+        <button class="btn btn--primary" type="submit">Lås op${g('Unlock')}</button>
+      </form>
+      <p class="auth__foot">Lagt på hjemmeskærmen? Så skal du logge ind én gang dér også.${g('Added to your home screen? Sign in there once too.')}</p>
+      ${unclaimed.length ? `<p class="auth__foot"><button class="link" type="button" data-auth="claim">Første gang her? Vælg din adgangskode</button></p>` : ''}`;
+    const f = $('#signin-form');
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      try { await api.jul_sign_in($('#pw').value); await greetAndEnter(); }
+      catch (ex) { const field = $('#pw'); $('#signin-err').innerHTML = errText(codeOf(ex)); if (!isReduced()) { field.classList.remove('is-shaking'); void field.offsetWidth; field.classList.add('is-shaking'); } field.select(); }
+    });
+  }
+  box.querySelector('input')?.focus();
+}
+$('#auth-box').addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle-pw]');
+  if (t) { const i = $('#' + t.dataset.togglePw); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; t.textContent = show ? 'Skjul' : 'Vis'; }
+  const a = e.target.closest('[data-auth]'); if (a) showAuth(a.dataset.auth);
+});
+async function greetAndEnter() {
+  const g2 = document.createElement('div'); g2.className = 'greeting'; g2.textContent = `Hej ${PEOPLE[STATE.who].name} ♥`;
+  document.body.append(g2);
+  await wait(isReduced() ? 300 : 700);
+  g2.remove();
+  await enterApp('calendar');
+}
+
+/* == screens / banner == */
+function showScreenEl(name) { ['auth', 'calendar', 'write'].forEach(s => ($('#screen-' + s).hidden = s !== name)); }
+async function enterApp(screen = 'calendar') {
+  try { ME = await api.jul_me(); } catch (e) { handleError(e); return; }
+  document.documentElement.dataset.who = ME.me.id;
+  if (STATE.glossManual == null) document.documentElement.dataset.gloss = ME.me.id === 'him' ? 'on' : 'off';
+  STATE.screen = screen;
+  showScreenEl(screen);
+  if (screen === 'calendar') { renderClocks(); if (!CAL) skeleton(); await refreshCalendar(); }
+  else { editingN = null; $('#editor').classList.remove('is-open'); await refreshWrite(false); }
+  syncProto();
+  window.scrollTo(0, 0);
+}
+function setBanner() {
+  const on = STATE.testClock, b = $('#test-banner');
+  b.hidden = !on;
+  document.documentElement.style.setProperty('--banner-h', on ? '36px' : '0px');
+  if (on && ME) b.textContent = `TESTUR · viser ${fmtShort(clientNow(), ME.me.tz)} ${fmtTime(clientNow(), ME.me.tz)} · intet bliver gemt`;
+}
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if (go) enterApp(go.dataset.go);
+  const m = e.target.closest('[data-menu]');
+  if (m) {
+    const k = m.dataset.menu;
+    if (k === 'gloss') { const on = document.documentElement.dataset.gloss !== 'on'; document.documentElement.dataset.gloss = on ? 'on' : 'off'; STATE.glossManual = on; }
+    if (k === 'theme') { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; $('#p-theme').value = r.dataset.theme; }
+    if (k === 'signout') { api.jul_sign_out().catch(() => {}); CAL = null; showAuth('signin'); }
+    m.closest('details').open = false; syncProto();
+  }
+});
+
+// Second-per-second tick: clocks + countdowns (+ hero once a minute).
+let ticks = 0;
+setInterval(() => {
+  if (!ME) return;
+  tickClocks();
+  $$('[data-countdown]').forEach(el => (el.textContent = rel(Date.parse(el.dataset.countdown) - clientNow())));
+  if (++ticks % 60 === 0 && STATE.screen === 'calendar' && CAL) renderHero();
+  if (STATE.testClock) setBanner();
+}, 1000);
+
+/* == prototype controls (delete in real build) == */
+const MIN_T = Date.parse('2026-11-28T00:00:00Z'), MAX_T = Date.parse('2026-12-26T23:00:00Z');
+const range = $('#p-range'); range.min = MIN_T; range.max = MAX_T;
+function setSim(ms) { STATE.simBase = ms; STATE.simSetAt = Date.now(); syncProto(); if (STATE.screen === 'calendar') refreshCalendar(); else if (STATE.screen === 'write') refreshWrite(); }
+function syncProto() {
+  const t = simNow();
+  range.value = Math.round(t / 3600e3) * 3600e3;
+  $('#p-time').textContent = `KBH ${fmtShort(t, PEOPLE.her.tz)} ${fmtTime(t, PEOPLE.her.tz)} · DSM ${fmtShort(t, PEOPLE.him.tz)} ${fmtTime(t, PEOPLE.him.tz)}`;
+  $$('[data-p-who]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pWho === STATE.who));
+  $$('[data-p-screen]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pScreen === STATE.screen || (STATE.screen === 'auth' && false)));
+  const r = document.documentElement;
+  const tg = { test: STATE.testClock, gloss: r.dataset.gloss === 'on', motion: r.dataset.motion === 'reduce', offline: STATE.offline };
+  $$('[data-p-toggle]').forEach(b => b.setAttribute('aria-pressed', !!tg[b.dataset.pToggle]));
+}
+range.addEventListener('input', () => setSim(+range.value));
+$('#proto').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pScreen) { const s = b.dataset.pScreen; if (s === 'claim' || s === 'signin') showAuth(s); else await enterApp(s); }
+  if (b.dataset.pWho) { STATE.who = b.dataset.pWho; CAL = null; await enterApp(STATE.screen === 'write' ? 'write' : 'calendar'); }
+  if (b.dataset.pJump) setSim(Date.parse(b.dataset.pJump));
+  if (b.dataset.pToggle) {
+    const k = b.dataset.pToggle, r = document.documentElement;
+    if (k === 'test') { STATE.testClock = !STATE.testClock; setBanner(); STATE.screen === 'write' ? refreshWrite() : refreshCalendar(); }
+    if (k === 'gloss') { const on = r.dataset.gloss !== 'on'; r.dataset.gloss = on ? 'on' : 'off'; STATE.glossManual = on; }
+    if (k === 'motion') { r.dataset.motion = r.dataset.motion === 'reduce' ? '' : 'reduce'; if (ME && STATE.screen === 'calendar') renderClocks(); }
+    if (k === 'offline') { STATE.offline = !STATE.offline; if (!STATE.offline) hideToast(); STATE.screen === 'write' ? refreshWrite() : refreshCalendar(); }
+  }
+  if (b.id === 'p-reset') { store = buildStore(); STATE.claimed = { him: false, her: false }; try { Object.keys(localStorage).filter(k => k.startsWith('jul.')).forEach(k => localStorage.removeItem(k)); } catch {} STATE.screen === 'write' ? refreshWrite(false) : refreshCalendar(); }
+  if (b.id === 'p-gallery') openGallery();
+  syncProto();
+});
+$('#p-theme').addEventListener('change', e => { const v = e.target.value; if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme; });
+
+function openGallery() {
+  const base = { door_no: 9, unlock_date: '2026-12-09', kind: 'daily', advent_sunday: null, unlocked: true, ready: true, opened_at: null, partner_opened_at: null, unlocks_at: '2026-12-08T23:00:00Z', content: { replies: [] } };
+  const sun = { ...base, door_no: 13, unlock_date: '2026-12-13', kind: 'sunday', advent_sunday: 3 };
+  const fin = { ...base, door_no: 24, unlock_date: '2026-12-24', kind: 'finale' };
+  const pro = { ...base, door_no: 0, unlock_date: '2026-11-29', kind: 'sunday', advent_sunday: 1 };
+  const X = 'x';
+  const samples = [
+    ['Låst', { ...base, unlocked: false }], ['Kommer snart', { ...base, ready: false }], ['Klar', base], ['Klar · i dag', base, true],
+    ['Åbnet', { ...base, opened_at: X }], ['Åbnet · svaret ♥', { ...base, opened_at: X, content: { replies: [{ kind: 'heart' }] } }],
+    ['Søndag · låst', { ...sun, unlocked: false }], ['Søndag · klar', sun], ['Søndag · åbnet', { ...sun, opened_at: X }], ['Søndag · sammen ✦', { ...sun, opened_at: X, partner_opened_at: X }],
+    ['Prolog · klar', pro], ['Prolog · sammen', { ...pro, opened_at: X, partner_opened_at: X }],
+    ['Juleaften · låst', { ...fin, unlocked: false }], ['Juleaften · klar', fin], ['Juleaften · åbnet', { ...fin, opened_at: X }],
+  ];
+  openSheet('Alle dørtilstande');
+  sheetBody.innerHTML = `<h2>Dørtilstande</h2><p class="help">Statiske eksempler på hver tilstand i kontrakten (§3.7).</p>
+    <div class="gallery">${samples.map(([l, d, t]) => `<figure>${tileHTML(d, { today: !!t, tag: 'div' })}<figcaption>${l}</figcaption></figure>`).join('')}</div>
+    <h2>Eksempelvisninger</h2>
+    <div class="sample-btns">
+      <button class="btn btn--ghost btn--small" data-sample="stage">Låge-scene (åbn)</button>
+      <button class="btn btn--ghost btn--small" data-sample="tradition">Daglig · tradition</button>
+      <button class="btn btn--ghost btn--small" data-sample="memory">Daglig · minde</button>
+      <button class="btn btn--ghost btn--small" data-sample="task">Daglig · opgave</button>
+      <button class="btn btn--ghost btn--small" data-sample="sunday-wait">Søndag · venter</button>
+      <button class="btn btn--ghost btn--small" data-sample="sunday-together">Søndag · sammen</button>
+      <button class="btn btn--ghost btn--small" data-sample="finale">Juleaften</button>
+      <button class="btn btn--ghost btn--small" data-sample="not-ready">Fejl: not_ready</button>
+      <button class="btn btn--ghost btn--small" data-sample="offline">Offline-toast</button>
+    </div>`;
+}
+sheetBody.addEventListener('click', e => {
+  const b = e.target.closest('[data-sample]'); if (!b) return;
+  const who = ME?.me.id || STATE.who, s = b.dataset.sample;
+  const mk = (n, kind, adv, extra = {}) => ({ meta: { door_no: n, kind, advent_sunday: adv, unlock_date: n === 0 ? '2026-11-29' : `2026-12-${String(n).padStart(2, '0')}`, opened_at: 'x', partner_opened_at: extra.together ? 'x' : null }, c: { door_no: n, note: SAMPLE_NOTES[n % SAMPLE_NOTES.length], extra_kind: extra.kind || null, memory_caption: extra.cap || null, photo_path: null, photo_mock: extra.ph || null, task: extra.task || null, gift_hint: kind !== 'daily' ? SAMPLE_GIFTS[n] : null, date_idea: kind !== 'daily' ? DATE_IDEAS[n % DATE_IDEAS.length] : null, seed: seedOf(who, n), replies: [] } });
+  const show = (x, o = {}) => showLetter(x.meta, x.c, { who, sample: true, ...o });
+  const krans = n => [0, 6, 13, 20].map((m, i) => ({ n: m, adv: i + 1, lit: m <= n, together: m < n || false }));
+  if (s === 'tradition') show(mk(7, 'daily', null, { kind: 'tradition' }));
+  if (s === 'memory') show(mk(8, 'daily', null, { kind: 'memory', cap: 'Arrivals hall. Best five seconds of the year.', ph: 'c' }));
+  if (s === 'task') show(mk(11, 'daily', null, { kind: 'task', task: TASK_IDEAS[4] }));
+  if (s === 'sunday-wait') show(mk(13, 'sunday', 3), { krans: krans(13), justOpened: true });
+  if (s === 'sunday-together') show(mk(6, 'sunday', 2, { together: true }), { krans: krans(6).map(k => (k.n === 6 ? { ...k, together: true } : k)), justOpened: true });
+  if (s === 'finale') { const x = mk(24, 'finale', null); show(x); }
+  if (s === 'stage') { const x = mk(9, 'daily', null, { kind: 'tradition' }); const op = async () => x.c; op.sample = true; op.who = who; showStage({ ...x.meta, opened_at: null }, op); }
+  if (s === 'not-ready') { const op = async () => { await wait(200); fail('not_ready'); }; op.sample = true; showStage({ door_no: 9, kind: 'daily', advent_sunday: null, unlock_date: '2026-12-09' }, op); }
+  if (s === 'offline') toast(errText('network'), { sticky: false, assertive: true });
+});
+
+/* == boot == */
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+const applyMotion = () => { if (mq.matches) document.documentElement.dataset.motion = 'reduce'; };
+applyMotion(); mq.addEventListener?.('change', applyMotion);
+$('#proto').open = window.innerWidth >= 700;
+syncProto();
+enterApp('calendar');
+})();
+</script>
+</body>
+</html>

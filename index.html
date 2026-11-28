@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vores Julekalender</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#b8252f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%AF%EF%B8%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/app.css?v=1">
+  <script type="module" src="assets/js/calendar.js?v=1"></script>
+</head>
+<body class="page page--calendar">
+  <div id="test-banner" class="test-banner" hidden>TEST CLOCK — intet bliver gemt</div>
+
+  <header class="site-header">
+    <div class="site-brand">
+      <h1 class="site-title">Vores Julekalender</h1>
+      <p class="site-sub" id="hello"></p>
+    </div>
+    <div class="clocks" id="clocks"></div>
+    <div class="distance" id="distance"></div>
+    <div class="header-candles">
+      <div class="krans" id="krans"></div>
+      <div class="kalenderlys" id="lys"></div>
+    </div>
+    <nav class="site-nav">
+      <a id="write-link" class="btn btn--ghost" href="write.html">Skriv</a>
+      <button id="sign-out" type="button" class="link-btn">Log ud</button>
+    </nav>
+  </header>
+
+  <main class="site-main">
+    <p class="next-unlock" id="next-unlock" aria-live="polite"></p>
+    <section class="calendar-grid" id="grid" aria-label="Kalenderens låger"></section>
+  </main>
+
+  <dialog class="door-modal" id="door-modal" aria-labelledby="modal-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

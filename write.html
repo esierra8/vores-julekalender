@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Skriv · Vores Julekalender</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#b8252f">
+  <link rel="stylesheet" href="assets/css/app.css?v=1">
+</head>
+<body class="page page--write">
+  <div id="test-banner" class="test-banner" hidden>TEST CLOCK — intet bliver gemt</div>
+
+  <header class="site-header">
+    <nav class="site-nav">
+      <a class="link-btn" href="index.html">← Kalenderen</a>
+    </nav>
+    <div class="site-brand">
+      <h1 class="site-title" id="write-title">Skriv</h1>
+      <p class="site-sub" id="write-sub"></p>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div id="write-list" class="write-list" aria-label="Låger"></div>
+    <section id="editor" class="editor" aria-label="Rediger låge" hidden></section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="assets/js/write.js?v=1"></script>
+</body>
+</html>
