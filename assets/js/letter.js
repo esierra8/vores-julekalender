@@ -1,9 +1,9 @@
 // The <dialog id="sheet"> and the letter inside it. Shared by the calendar (opening a door)
 // and the write page ("Se som hende" preview). All server text goes in through textContent.
 import { h, $ } from './util.js';
-import { photoUrl } from './api.js?v=5';
-import { icon, krans } from './motifs.js?v=5';
-import { t, dateLong, ordEn } from './format.js?v=5';
+import { photoUrl } from './api.js?v=6';
+import { icon, krans } from './motifs.js?v=6';
+import { t, dateLong, ordEn } from './format.js?v=6';
 
 // ---------------------------------------------------------------- sheet
 let lastFocus = null;

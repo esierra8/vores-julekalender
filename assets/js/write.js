@@ -1,15 +1,15 @@
 // "Skriv til hende / Skriv til ham": list + editor + frozen view. Ported from design/prototype.html
 // (docs/ui-ux-design.md §6.7, §9.4, §12) onto the real api.* calls.
-import { api, photoUrl } from './api.js?v=5';
-import { ensureSignedIn } from './auth.js?v=5';
+import { api, photoUrl } from './api.js?v=6';
+import { ensureSignedIn } from './auth.js?v=6';
 import { h, $, setServerNow, now } from './util.js';
 import { pickResizeUpload } from './photo.js';
 import {
   PRON, t, ordEn, cap, fmtTime, fmtShort, fmtWeekday, dateLong, rel, kmText,
   applyWho, langButton, isSwitchingLang, setBanner, showToast, handleError, errText, codeOf, store, isReduced,
-} from './format.js?v=5';
-import { icon } from './motifs.js?v=5';
-import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, wordBlock, snow } from './letter.js?v=5';
+} from './format.js?v=6';
+import { icon } from './motifs.js?v=6';
+import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, wordBlock, snow } from './letter.js?v=6';
 
 const FIELD_KEYS = ['note', 'extra_kind', 'memory_caption', 'photo_path', 'task', 'gift_hint', 'date_idea'];
 const EXTRAS = ['tradition', 'memory', 'task'];

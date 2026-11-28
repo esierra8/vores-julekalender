@@ -1,7 +1,7 @@
 // Header band: two clocks (west -> east) with the hand-drawn distance line between them.
 import { h, now } from './util.js';
-import { svg } from './motifs.js?v=5';
-import { t, isEn, fmtTime, fmtShort, kmText, isReduced } from './format.js?v=5';
+import { svg } from './motifs.js?v=6';
+import { t, isEn, fmtTime, fmtShort, kmText, isReduced } from './format.js?v=6';
 
 let currentTick = () => {};
 // Re-read the clocks now (call after the server/test clock offset changes).

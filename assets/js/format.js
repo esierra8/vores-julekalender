@@ -1,7 +1,7 @@
 // Shared by index and write pages: language, Intl helpers, pronouns, toast/banner helpers.
 // (docs/ui-ux-design.md §12 "format.js"; nothing here talks to the network.)
 import { h, $, now } from './util.js';
-import { errorText } from './api.js?v=5';
+import { errorText } from './api.js?v=6';
 
 // ---------------------------------------------------------------- language (whole UI: Danish OR English)
 // <html data-lang="da|en">. Every UI string goes through t('dansk', 'English'), evaluated at render time.

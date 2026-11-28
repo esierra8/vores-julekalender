@@ -1,17 +1,17 @@
 // The calendar page: hero, adventskrans, door grid, door stage (swing) and letter view, replies.
 // Ported from design/prototype.html (docs/ui-ux-design.md §12) onto the real api.* calls.
-import { api, photoUrl } from './api.js?v=5';
-import { ensureSignedIn, signOut, askName } from './auth.js?v=5';
+import { api, photoUrl } from './api.js?v=6';
+import { ensureSignedIn, signOut, askName } from './auth.js?v=6';
 import { h, $, setServerNow, now, sleep } from './util.js';
 import { pickResizeUpload } from './photo.js';
 import {
   PRON, t, ordEn, fmtWeekday, ymdIn, hmIn, dayMonth, rel, kmText, hello,
   isReduced, applyWho, langButton, setBanner, showToast, hideToast,
   handleError, errText, codeOf,
-} from './format.js?v=5';
-import { renderClocks, tickClocks } from './header.js?v=5';
-import { svg, icon, kalenderlys, krans, kransDates } from './motifs.js?v=5';
-import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, snow } from './letter.js?v=5';
+} from './format.js?v=6';
+import { renderClocks, tickClocks } from './header.js?v=6';
+import { svg, icon, kalenderlys, krans, kransDates } from './motifs.js?v=6';
+import { initSheet, openSheet, sheetBody, stageTitle, buildLetter, renderReplies, snow } from './letter.js?v=6';
 
 let ctx = null;          // jul_me(): {me, partner, test_clock}
 let cal = null;          // jul_calendar()
@@ -213,11 +213,12 @@ function renderGrid() {
 
 // ---------------------------------------------------------------- hero (+ kalenderlys)
 
+// Days burned since Advent Sunday (Nov 29, 00:00 local): 0 on Nov 29 -> 26 at the end of Christmas Eve.
+const BURN_START = Date.UTC(2026, 10, 29), BURN_DAYS = 26;
 function burnedDays(t, tz) {
   const [y, m, d] = ymdIn(t, tz).split('-').map(Number);
-  if (y < 2026 || (y === 2026 && m < 12)) return 0;
-  if (y > 2026 || d > 24) return 24;
-  return Math.min(24, d - 1 + hmIn(t, tz) / 24);
+  const days = (Date.UTC(y, m - 1, d) - BURN_START) / 86400000 + hmIn(t, tz) / 24;
+  return Math.max(0, Math.min(BURN_DAYS, days));
 }
 const countdownTo = (iso) => h('span', { 'data-countdown': iso }, rel(Date.parse(iso) - now()));
 

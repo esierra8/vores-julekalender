@@ -1,6 +1,6 @@
 // Inline-SVG motif builders: julehjerte/lock/etc. come from the sprite in the HTML; this file draws
 // the kalenderlys, the adventskrans and small helpers. Only numbers and static strings go in here.
-import { t } from './format.js?v=5';
+import { t } from './format.js?v=6';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -14,20 +14,21 @@ export function svg(tag, attrs = {}, ...kids) {
 export const icon = (id, cls) => svg('svg', { class: cls, 'aria-hidden': 'true' }, svg('use', { href: `#${id}` }));
 
 // ---------------------------------------------------------------- kalenderlys
-// `burned` = days burned (0..24, fractional); `todayNum` = number to print next to the flame, or null.
+// `burned` = days burned since Advent Sunday (0..26, fractional: Nov 29 -> end of Dec 24);
+// `todayNum` = number to print next to the flame, or null. One tick per day; long ticks on Advent Sundays.
 export function kalenderlys(burned, todayNum) {
-  const top = 40, bottom = 158, H = bottom - top;
-  const f = Math.min(bottom - 8, top + (H * burned) / 24);
+  const top = 40, bottom = 158, H = bottom - top - 8, DAYS = 26; // ends as an 8px stub on Christmas Eve
+  const f = Math.min(bottom - 8, top + (H * burned) / DAYS);
   const ticks = [];
-  for (let k = 1; k < 24; k++) {
-    const y = top + (H * k) / 24;
-    if (y > f + 1) ticks.push(svg('line', { x1: 11, x2: k % 4 === 0 ? 29 : 19, y1: y.toFixed(1), y2: y.toFixed(1) }));
+  for (let k = 1; k < DAYS; k++) {
+    const y = top + (H * k) / DAYS;
+    if (y > f + 1) ticks.push(svg('line', { x1: 11, x2: k % 7 === 0 ? 29 : 19, y1: y.toFixed(1), y2: y.toFixed(1) }));
   }
   return svg('svg', { class: 'kalenderlys', viewBox: '0 0 44 172', 'aria-hidden': 'true' },
     svg('circle', { class: 'halo', cx: 20, cy: f - 14, r: 15 }),
     svg('rect', { class: 'kl__wax', x: 11, y: f, width: 18, height: bottom - f, rx: 2 }),
     svg('g', { class: 'kl__ticks' }, ticks),
-    todayNum ? svg('text', { class: 'kl__num', x: 32, y: (f + H / 48 + 3).toFixed(1) }, todayNum) : null,
+    todayNum ? svg('text', { class: 'kl__num', x: 32, y: (f + H / DAYS / 2 + 3).toFixed(1) }, todayNum) : null,
     svg('line', { class: 'kl__wick', x1: 20, x2: 20, y1: f - 6, y2: f }),
     svg('path', { class: 'flame', d: `M20 ${f - 28}C27 ${f - 17} 26 ${f - 8} 20 ${f - 6}C14 ${f - 8} 13 ${f - 17} 20 ${f - 28}Z` }),
     svg('path', { class: 'flame flame--in', d: `M20 ${f - 19}C23 ${f - 13} 23 ${f - 9} 20 ${f - 8}C17 ${f - 9} 17 ${f - 13} 20 ${f - 19}Z` }),

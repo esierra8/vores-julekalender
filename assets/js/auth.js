@@ -1,10 +1,10 @@
 // Sign-in / first-time claim overlay (docs/ui-ux-design.md §6.1, §6.2).
 // One passphrase per person; the passphrase decides who you are. Pre-auth we only know ids,
 // so the claim choice is labelled by city, never by name.
-import { api, getToken, setToken, clearToken } from './api.js?v=5';
+import { api, getToken, setToken, clearToken } from './api.js?v=6';
 import { h, $, sleep } from './util.js';
-import { icon } from './motifs.js?v=5';
-import { t, errText, codeOf, isReduced, langButton, needsName } from './format.js?v=5';
+import { icon } from './motifs.js?v=6';
+import { t, errText, codeOf, isReduced, langButton, needsName } from './format.js?v=6';
 
 // Evaluated at render time so the language is already decided.
 const CITY = () => ({
